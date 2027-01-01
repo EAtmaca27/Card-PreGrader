@@ -6,8 +6,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
-import android.net.Uri
-import android.provider.MediaStore
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -15,6 +13,7 @@ import android.view.View
 import android.widget.TextView
 import de.cardpregrader.measure.CARD_W_MM
 import de.cardpregrader.measure.Edge
+import de.cardpregrader.measure.Face
 import de.cardpregrader.measure.Line
 import de.cardpregrader.measure.Measurement
 import de.cardpregrader.measure.Pt
@@ -36,7 +35,7 @@ class MeasureFlowTest {
     val permission: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.CAMERA)
 
     @get:Rule(order = 1)
-    val rule = ActivityTestRule(MainActivity::class.java)
+    val rule = ActivityTestRule(CardActivity::class.java)
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
 
@@ -69,7 +68,7 @@ class MeasureFlowTest {
 
     private fun jpeg(b: Bitmap) = ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.JPEG, 95, it) }.toByteArray()
 
-    private fun shot(a: MainActivity, name: String) {
+    private fun shot(a: CardActivity, name: String) {
         val v = a.findViewById<View>(R.id.root)
         instrumentation.waitForIdleSync()
         val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
@@ -77,7 +76,7 @@ class MeasureFlowTest {
         File(a.getExternalFilesDir(null), "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) }
     }
 
-    private fun key(a: MainActivity, code: Int) {
+    private fun key(a: CardActivity, code: Int) {
         SystemClock.sleep(400)
         ui {
             a.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
@@ -92,7 +91,7 @@ class MeasureFlowTest {
         val a = rule.activity
         shot(a, "kamera")
         val photo = PhotoSource.decode(jpeg(card()), 0)
-        ui { a.beginMeasure(photo, Measurement(guide), null) }
+        ui { a.beginMeasure(photo, Measurement(guide)) }
         val m = a.measurement!!
         while (!m.done) {
             val s = m.current!!
@@ -123,7 +122,7 @@ class MeasureFlowTest {
     @Test fun dragMovesOnlyTouchedEndAndTapSaves() {
         val a = rule.activity
         val photo = PhotoSource.decode(jpeg(card()), 0)
-        ui { a.beginMeasure(photo, Measurement(guide), null) }
+        ui { a.beginMeasure(photo, Measurement(guide)) }
         shot(a, "start")
         val v = a.findViewById<View>(R.id.measure)
         val m = a.measurement!!
@@ -151,39 +150,51 @@ class MeasureFlowTest {
         assertTrue(what, ok)
     }
 
-    @Test fun importedImageIsSavedAndCanBeContinued() {
-        val a = rule.activity
+    /** Karte mit zwei Seiten: unterbrechen, fortsetzen, abschließen. Nutzt den App-Speicher als Kartenordner. */
+    @Test fun cardWithBackIsContinuedGradedAndFiled() {
+        val context = instrumentation.targetContext
+        Prefs(context).folder = null
+        val store = CardStore(context)
         val small = Bitmap.createScaledBitmap(card(), 900, 1200, true)
-        val file = File(a.cacheDir, "import.png").apply { outputStream().use { small.compress(Bitmap.CompressFormat.PNG, 100, it) } }
-        ui { a.importImage(Uri.fromFile(file)) }
-        waitFor("Import") { a.session != null }
-        val id = a.session!!.created
+        val name = store.newName()
+        store.putPhoto(name, Face.FRONT, Photo.of(small))
+        store.putPhoto(name, Face.BACK, Photo.of(small))
+        assertEquals(setOf(Face.FRONT, Face.BACK), store.find(name, false).images.keys)
+
+        fun launch() = instrumentation.startActivitySync(
+            android.content.Intent(context, CardActivity::class.java).putExtra(CardActivity.EXTRA_CARD, name)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+        ) as CardActivity
+        fun click(a: CardActivity, id: Int) = ui { a.findViewById<View>(id).performClick() }
+
+        var a = launch()
+        waitFor("Öffnen") { a.measurement != null }
         repeat(3) { key(a, KeyEvent.KEYCODE_VOLUME_UP) }
         val third = a.measurement!!.line(Measurement.STEPS[2])
-        shot(a, "import")
-        ui { a.findViewById<View>(R.id.new_card).performClick() }
-        assertEquals(null, a.measurement)
+        click(a, R.id.leave)
 
-        ui { a.findViewById<View>(R.id.sessions).performClick() }
-        shot(a, "messungen")
-        val list = a.findViewById<android.widget.ListView>(R.id.sessions_list)
-        ui { list.performItemClick(list.getChildAt(0), 0, 0) }
+        a = launch()
         waitFor("Fortsetzen") { a.measurement != null }
-        assertEquals(id, a.session!!.created)
         assertEquals(3, a.measurement!!.index)
         assertEquals(third, a.measurement!!.line(Measurement.STEPS[2]))
-
-        fun resultIsComplete() = a.contentResolver.query(
-            MediaStore.Images.Media.EXTERNAL_CONTENT_URI, arrayOf(MediaStore.Images.Media._ID),
-            "${MediaStore.Images.Media.DISPLAY_NAME} LIKE ?", arrayOf("Karte-$id-Ergebnis%"), null,
-        )!!.use { c ->
-            c.count == 1 && c.moveToFirst() && a.contentResolver
-                .openInputStream(android.content.ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, c.getLong(0)))!!
-                .use { android.graphics.BitmapFactory.decodeStream(it)?.width == 1500 }
-        }
         repeat(5) { key(a, KeyEvent.KEYCODE_VOLUME_UP) }
-        waitFor("Ergebnisbild") { resultIsComplete() }
-        a.session!!.delete()
+        shot(a, "vorne-fertig")
+        click(a, R.id.save)
+        waitFor("Rückseite") { a.face == Face.BACK && a.measurement?.index == 0 }
+        repeat(8) { key(a, KeyEvent.KEYCODE_VOLUME_UP) }
+        click(a, R.id.save)
+        waitFor("Ablegen") { a.cardName == null }
+
+        assertTrue(store.open().none { it.name == name })
+        val done = store.find(name, true)
+        assertEquals(10, done.state.grade())
+        assertEquals(2, done.images.size)
+        val result = context.contentResolver.openInputStream(done.result!!.uri)!!.use { android.graphics.BitmapFactory.decodeStream(it) }
+        assertEquals(2800, result.width)
+        File(context.getExternalFilesDir(null), "abschluss.jpg").outputStream().use { result.compress(Bitmap.CompressFormat.JPEG, 80, it) }
+        store.delete(done)
+        assertTrue(store.finished().none { it.name == name })
+        ui { a.finish() }
     }
 
     @Test fun rotatedPhotoIsShownUpright() {
