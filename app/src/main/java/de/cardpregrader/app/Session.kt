@@ -118,8 +118,8 @@ class Session private constructor(private val dir: File) {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 52f }
         val b = Bitmap.createBitmap(w, h + 70 * rows.size + 50, Bitmap.Config.ARGB_8888)
         val c = Canvas(b)
-        c.drawColor(context.getColor(R.color.background))
-        drawOverview(c, src, m, w.toFloat(), h.toFloat(), linePaint(context, R.color.outer, 3f), linePaint(context, R.color.inner, 3f))
+        c.drawColor(context.designColor(R.attr.cgBackground))
+        drawOverview(c, src, m, w.toFloat(), h.toFloat(), linePaint(context, R.attr.cgOuter, 3f), linePaint(context, R.attr.cgInner, 3f))
         rows.forEachIndexed { i, r -> c.drawText(r, 40f, h + 70f * (i + 1), paint) }
 
         fun writeTo(uri: Uri) = context.contentResolver.openOutputStream(uri, "wt")!!.use { b.compress(Bitmap.CompressFormat.JPEG, 92, it) }

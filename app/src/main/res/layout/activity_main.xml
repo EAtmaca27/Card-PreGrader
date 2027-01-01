@@ -52,7 +52,7 @@
         android:visibility="gone">
 
         <LinearLayout style="@style/Row" android:minHeight="52dp">
-            <TextView android:id="@+id/step" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:paddingStart="4dp" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
+            <TextView android:id="@+id/step" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:paddingStart="4dp" android:textColor="?attr/cgText" android:textSize="20sp" android:textStyle="bold" />
             <Button android:id="@+id/rotate" style="@style/Small" android:text="@string/rotate" />
         </LinearLayout>
         <TextView android:id="@+id/step_hint" style="@style/Hint" android:minLines="2" />
@@ -61,7 +61,7 @@
 
         <LinearLayout style="@style/Row">
             <de.cardpregrader.app.OverviewView android:id="@+id/overview" android:layout_width="100dp" android:layout_height="134dp" />
-            <TextView android:id="@+id/results" android:minLines="8" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:textColor="#FFFFFF" android:textSize="16sp" />
+            <TextView android:id="@+id/results" android:minLines="8" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:textColor="?attr/cgText" android:textSize="16sp" />
         </LinearLayout>
 
         <LinearLayout style="@style/Row">
@@ -78,7 +78,7 @@
         android:orientation="vertical"
         android:visibility="gone">
         <LinearLayout style="@style/Row">
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:paddingStart="4dp" android:text="@string/sessions" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:paddingStart="4dp" android:text="@string/sessions" android:textColor="?attr/cgText" android:textSize="20sp" android:textStyle="bold" />
             <Button android:id="@+id/sessions_close" style="@style/Small" android:text="@string/close" />
         </LinearLayout>
         <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
@@ -91,12 +91,12 @@
         android:id="@+id/permission_screen"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/background"
+        android:background="?attr/cgBackground"
         android:gravity="center"
         android:orientation="vertical"
         android:padding="32dp"
         android:visibility="gone">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="@string/permission" android:textColor="#FFFFFF" android:textSize="18sp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="@string/permission" android:textColor="?attr/cgText" android:textSize="18sp" />
         <Button android:id="@+id/permission_button" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/permission_button" />
         <Button android:id="@+id/permission_import" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/import_image" />
         <Button android:id="@+id/permission_sessions" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/sessions" />

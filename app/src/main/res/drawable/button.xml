@@ -1,0 +1,12 @@
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="?android:attr/colorControlHighlight">
+    <item>
+        <selector>
+            <item android:state_enabled="false">
+                <shape android:tint="?attr/cgSurface" android:tintMode="src_in"><solid android:color="#60000000" /><corners android:radius="?attr/cgCorner" /></shape>
+            </item>
+            <item>
+                <shape><solid android:color="?attr/cgSurface" /><corners android:radius="?attr/cgCorner" /></shape>
+            </item>
+        </selector>
+    </item>
+</ripple>

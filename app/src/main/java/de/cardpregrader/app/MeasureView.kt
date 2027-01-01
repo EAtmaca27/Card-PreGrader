@@ -22,7 +22,7 @@ import kotlin.math.atan2
 import kotlin.math.hypot
 
 internal fun linePaint(context: Context, color: Int, width: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-    this.color = context.getColor(color)
+    this.color = context.designColor(color)
     style = Paint.Style.STROKE
     strokeWidth = width
 }
@@ -40,8 +40,8 @@ class MeasureView(context: Context, attrs: AttributeSet?) : View(context, attrs)
     /** Bildschirmpixel je Bildpixel. */
     private var zoom = 0f
     private val dp = resources.displayMetrics.density
-    private val outer = linePaint(context, R.color.outer, 1.5f * dp)
-    private val inner = linePaint(context, R.color.inner, 1.5f * dp)
+    private val outer = linePaint(context, R.attr.cgOuter, 1.5f * dp)
+    private val inner = linePaint(context, R.attr.cgInner, 1.5f * dp)
     private val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(150, 0, 0, 0); style = Paint.Style.STROKE; strokeWidth = 3 * dp }
     private val divider = Paint().apply { color = Color.WHITE }
 
@@ -176,8 +176,8 @@ class MeasureView(context: Context, attrs: AttributeSet?) : View(context, attrs)
 class OverviewView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     var source: ImageSource? = null
     var measurement: Measurement? = null
-    private val outer = linePaint(context, R.color.outer, resources.displayMetrics.density)
-    private val inner = linePaint(context, R.color.inner, resources.displayMetrics.density)
+    private val outer = linePaint(context, R.attr.cgOuter, resources.displayMetrics.density)
+    private val inner = linePaint(context, R.attr.cgInner, resources.displayMetrics.density)
 
     override fun onDraw(canvas: Canvas) {
         drawOverview(canvas, source ?: return, measurement ?: return, width.toFloat(), height.toFloat(), outer, inner)

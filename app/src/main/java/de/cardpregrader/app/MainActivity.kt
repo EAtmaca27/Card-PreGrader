@@ -20,24 +20,20 @@ import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.RadioGroup
 import android.widget.TextView
-import android.widget.Toast
 import android.widget.ToggleButton
-import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.view.PreviewView
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import de.cardpregrader.measure.guideRect
 import de.cardpregrader.measure.Edge
 import de.cardpregrader.measure.Measurement
 import de.cardpregrader.measure.Ratio
 import de.cardpregrader.measure.Side
 import java.util.Locale
-import java.util.concurrent.Executors
 
-class MainActivity : ComponentActivity() {
+class MainActivity : BaseActivity() {
+    override val alwaysDark = true
     private lateinit var cameraScreen: View
     private lateinit var measureScreen: View
     private lateinit var permissionScreen: View
@@ -54,7 +50,6 @@ class MainActivity : ComponentActivity() {
     /** Speicherort der laufenden Messung; bei Live erst vorhanden, wenn das erste Bild abgelegt ist. */
     internal var session: Session? = null
         private set
-    private val io = Executors.newSingleThreadExecutor()
     private var liveSource: LiveSource? = null
     private var live = false
     private var busy = false
@@ -89,12 +84,9 @@ class MainActivity : ComponentActivity() {
         shutter = findViewById(R.id.shutter)
         torch = findViewById(R.id.torch)
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root)) { v, i ->
-            val b = i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            v.setPadding(b.left, b.top, b.right, b.bottom)
-            WindowInsetsCompat.CONSUMED
-        }
+        fitInsets(findViewById(R.id.root))
 
+        zoom = prefs.zoom
         preview.implementationMode = PreviewView.ImplementationMode.COMPATIBLE
         preview.scaleType = PreviewView.ScaleType.FIT_CENTER
         camera = CameraController(this, preview, ::showError)
@@ -151,7 +143,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         camera.close()
-        io.shutdown()
         super.onDestroy()
     }
 
@@ -179,7 +170,7 @@ class MainActivity : ComponentActivity() {
         row.removeAllViews()
         for (z in listOf(1f, 2f, 3f).filter { it <= max }) {
             row.addView(
-                Button(this).apply {
+                Button(this, null, 0, R.style.Button).apply {
                     text = "${z.toInt()}×"
                     minWidth = 0
                     minimumWidth = 0
@@ -345,7 +336,7 @@ class MainActivity : ComponentActivity() {
         m.save()
         persist()
         if (m.done) exportResult()
-        measureView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+        if (prefs.haptics) measureView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
         refresh()
     }
 
@@ -412,9 +403,9 @@ class MainActivity : ComponentActivity() {
             title.text = getString(R.string.step, m.index + 1, getString(name(step.side)), edge)
             hint.setText(R.string.step_hint)
         }
-        title.setTextColor(getColor(if (step == null) R.color.good else if (step.edge == Edge.OUTER) R.color.outer else R.color.inner))
+        title.setTextColor(designColor(if (step == null) R.attr.cgGood else if (step.edge == Edge.OUTER) R.attr.cgOuter else R.attr.cgInner))
         if (lost) hint.setText(R.string.lost)
-        hint.setTextColor(if (lost) getColor(R.color.warn) else 0xFFB8C2CC.toInt())
+        hint.setTextColor(if (lost) designColor(R.attr.cgWarn) else designColor(R.attr.cgMuted))
         findViewById<Button>(R.id.new_card).setText(if (step == null) R.string.new_card else R.string.later)
         findViewById<View>(R.id.rotate).visibility = if (m.index == 0 && liveSource == null && session != null) View.VISIBLE else View.GONE
         findViewById<View>(R.id.save).isEnabled = step != null && !lost
@@ -456,10 +447,6 @@ class MainActivity : ComponentActivity() {
         shutter.isEnabled = true
         findViewById<TextView>(R.id.camera_hint).setText(if (live) R.string.hint_live else R.string.hint_photo)
         toast(e)
-    }
-
-    private fun toast(e: Throwable) {
-        Toast.makeText(this, getString(R.string.error, e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {

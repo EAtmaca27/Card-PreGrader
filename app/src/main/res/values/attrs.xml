@@ -1,0 +1,14 @@
+<resources>
+    <!-- Alles, was ein Design festlegt. Layouts und Ansichten greifen nur hierauf zu. -->
+    <attr name="cgBackground" format="color" />
+    <attr name="cgSurface" format="color" />
+    <attr name="cgText" format="color" />
+    <attr name="cgMuted" format="color" />
+    <attr name="cgAccent" format="color" />
+    <attr name="cgOnAccent" format="color" />
+    <attr name="cgGood" format="color" />
+    <attr name="cgWarn" format="color" />
+    <attr name="cgOuter" format="color" />
+    <attr name="cgInner" format="color" />
+    <attr name="cgCorner" format="dimension" />
+</resources>
