@@ -1,10 +1,13 @@
 package de.cardpregrader.app
 
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.ImageFormat
 import android.hardware.camera2.CameraCharacteristics
 import android.os.Build
 import android.util.Size
 import android.view.Surface
+import android.view.TextureView
 import androidx.activity.ComponentActivity
 import androidx.annotation.OptIn
 import androidx.camera.camera2.interop.Camera2CameraInfo
@@ -106,6 +109,20 @@ class CameraController(
     }
 
     fun zoom() = camera?.cameraInfo?.zoomState?.value?.zoomRatio ?: 1f
+
+    private var small: Bitmap? = null
+
+    /** Small grey copy of the preview; null while there is no image. */
+    fun peek(width: Int, height: Int): IntArray? {
+        val texture = view.getChildAt(0) as? TextureView ?: return null
+        if (!texture.isAvailable) return null
+        val b = small ?: Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { small = it }
+        texture.getBitmap(b)
+        val px = IntArray(width * height)
+        b.getPixels(px, 0, width, 0, 0, width, height)
+        for (i in px.indices) px[i] = (Color.red(px[i]) * 77 + Color.green(px[i]) * 150 + Color.blue(px[i]) * 29) shr 8
+        return px
+    }
 
     fun setTorch(on: Boolean) {
         camera?.cameraControl?.enableTorch(on)

@@ -39,6 +39,12 @@
     <string name="folder_hint">Darin liegen „Pregrader“ für unbearbeitete und „Centered Cards“ für benotete Karten. Beim Ändern ziehen alle Karten mit um.</string>
     <string name="folder_moving">Karten werden verschoben …</string>
     <string name="zoom">Zoom beim Start</string>
+    <string name="auto_shot">Automatisch auslösen</string>
+    <string name="auto_no_card">Karte in den Rahmen legen</string>
+    <string name="auto_turn">Karte umdrehen</string>
+    <string name="auto_next">Nächste Karte hinlegen</string>
+    <string name="auto_hold">Stillhalten …</string>
+    <string name="hint_auto">Karte in den Rahmen legen und das Handy gerade halten, das Foto kommt von selbst. Zum Scharfstellen antippen.</string>
     <string name="haptics">Vibration</string>
     <string name="version">Version %s</string>
     <string name="grades">Centering-Grenzen ansehen</string>

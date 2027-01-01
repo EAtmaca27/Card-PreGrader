@@ -29,6 +29,7 @@ class SettingsActivity : BaseActivity() {
         val themes = mapOf(R.id.theme_system to Prefs.SYSTEM, R.id.theme_light to Prefs.LIGHT, R.id.theme_dark to Prefs.DARK)
         choice(R.id.theme, themes, prefs.theme) { prefs.theme = it; recreate() }
         choice(R.id.zoom, mapOf(R.id.zoom_1 to 1f, R.id.zoom_2 to 2f, R.id.zoom_3 to 3f), prefs.zoom) { prefs.zoom = it }
+        toggle(R.id.auto_shot, prefs.autoShot) { prefs.autoShot = it }
         toggle(R.id.haptics, prefs.haptics) { prefs.haptics = it }
 
         showDesigns()

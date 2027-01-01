@@ -36,6 +36,11 @@ class Prefs(context: Context) {
         get() = p.getFloat("zoom", 2f)
         set(v) = p.edit().putFloat("zoom", v).apply()
 
+    /** Take the photo automatically once the phone is level and still. */
+    var autoShot: Boolean
+        get() = p.getBoolean("autoShot", true)
+        set(v) = p.edit().putBoolean("autoShot", v).apply()
+
     var haptics: Boolean
         get() = p.getBoolean("haptics", true)
         set(v) = p.edit().putBoolean("haptics", v).apply()

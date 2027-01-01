@@ -12,6 +12,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
+import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.LayoutInflater
@@ -27,6 +28,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.view.PreviewView
 import de.cardpregrader.measure.guideRect
+import de.cardpregrader.measure.AutoShot
 import de.cardpregrader.measure.CardState
 import de.cardpregrader.measure.Edge
 import de.cardpregrader.measure.Element
@@ -49,6 +51,13 @@ class CardActivity : BaseActivity() {
     private lateinit var resultScreen: ViewGroup
     private lateinit var result: ResultScreen
     private lateinit var camera: CameraController
+    private lateinit var guide: GuideView
+    private val autoShot = AutoShot()
+    internal var autoOn = false
+    private var lastLook = 0L
+
+    /** Small preview image for the automatic photo; tests replace it. */
+    internal var peek: () -> IntArray? = { camera.peek(AutoShot.W, AutoShot.H) }
 
     internal var measurement: Measurement? = null
         private set
@@ -105,6 +114,8 @@ class CardActivity : BaseActivity() {
         overview = findViewById(R.id.overview)
         shutter = findViewById(R.id.shutter)
         torch = findViewById(R.id.torch)
+        guide = findViewById(R.id.guide)
+        guide.onSensor = ::watch
 
         resultScreen = findViewById(R.id.result_screen)
         val panel = layoutInflater.inflate(design.panel, findViewById<ViewGroup>(R.id.measure_panel), true)
@@ -127,6 +138,7 @@ class CardActivity : BaseActivity() {
         findViewById<View>(R.id.retake).setOnClickListener {
             if (!busy) {
                 face = Face.FRONT
+                autoShot.forget()
                 showCameraTexts()
             }
         }
@@ -202,6 +214,7 @@ class CardActivity : BaseActivity() {
 
     private fun startCamera() {
         val ok = hasPermission()
+        autoOn = prefs.autoShot
         permissionScreen.visibility = if (ok) View.GONE else View.VISIBLE
         shutter.setText(if (live) R.string.start_live else R.string.capture)
         showCameraTexts()
@@ -243,6 +256,7 @@ class CardActivity : BaseActivity() {
         shutter.isEnabled = false
         if (live) return startLive()
         findViewById<TextView>(R.id.camera_hint).setText(R.string.capturing)
+        autoShot.taken(SystemClock.uptimeMillis())
         val side = face
         val known = cardName
         camera.takePhoto { jpeg, rotation ->
@@ -252,10 +266,44 @@ class CardActivity : BaseActivity() {
         }
     }
 
+    /** Takes the photo as soon as a card lies in the frame and the phone is level and still. */
+    private fun watch(sensor: TiltSensor) {
+        val now = SystemClock.uptimeMillis()
+        if (live || !autoOn || cameraScreen.visibility != View.VISIBLE) return showAuto(null)
+        // Keep looking during the capture so that the next side is told apart from this one.
+        if (now - lastLook >= 200) {
+            lastLook = now
+            peek()?.let { autoShot.look(it, now) }
+        }
+        if (busy) return showAuto(R.string.auto_hold)
+        // Without focus a dialog is open.
+        if (!shutter.isEnabled || !hasWindowFocus()) {
+            autoShot.pause()
+            return showAuto(null)
+        }
+        if (face == Face.FRONT && autoShot.cardGone(now)) autoShot.forget()
+        when (autoShot.step(sensor.isLevel, sensor.isStill, now)) {
+            AutoShot.Status.NO_CARD -> showAuto(R.string.auto_no_card)
+            AutoShot.Status.SAME_CARD -> showAuto(if (face == Face.BACK) R.string.auto_turn else R.string.auto_next)
+            AutoShot.Status.NOT_LEVEL -> showAuto(R.string.level)
+            AutoShot.Status.NOT_STILL -> showAuto(R.string.hold_still)
+            AutoShot.Status.HOLD -> showAuto(R.string.auto_hold)
+            AutoShot.Status.SHOOT -> {
+                showAuto(R.string.auto_hold)
+                shoot()
+            }
+        }
+    }
+
+    private fun showAuto(text: Int?) {
+        guide.status = text?.let(::getString)
+        guide.progress = if (text == null) 0f else if (busy) 1f else autoShot.progress
+    }
+
     private fun showCameraTexts() {
         val second = face == Face.BACK
         findViewById<TextView>(R.id.camera_title).setText(if (live) R.string.live_title else if (second) R.string.shoot_back else R.string.shoot_front)
-        findViewById<TextView>(R.id.camera_hint).setText(if (live) R.string.hint_live else R.string.hint_photo)
+        findViewById<TextView>(R.id.camera_hint).setText(if (live) R.string.hint_live else if (autoOn) R.string.hint_auto else R.string.hint_photo)
         findViewById<View>(R.id.capture_row).visibility = if (second && !live && !measureAfterShot) View.VISIBLE else View.GONE
     }
 
@@ -265,6 +313,8 @@ class CardActivity : BaseActivity() {
         cardName = name
         photographed = photographed + side
         shutter.isEnabled = true
+        // The phone may move again.
+        if (prefs.haptics) guide.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         when {
             measureAfterShot -> background(R.string.importing) { openFace(Face.BACK) }
             side == Face.FRONT -> {
@@ -285,7 +335,11 @@ class CardActivity : BaseActivity() {
                 when (options[i]) {
                     R.string.next_card -> nextCard()
                     R.string.to_centering -> open(name)
-                    R.string.retake_back, R.string.back_shoot -> face = Face.BACK
+                    R.string.retake_back, R.string.back_shoot -> {
+                        face = Face.BACK
+                        if (options[i] == R.string.retake_back) autoShot.forget()
+                        showCameraTexts()
+                    }
                     else -> finish()
                 }
             }.show()
@@ -649,7 +703,7 @@ class CardActivity : BaseActivity() {
         lastSave = now
         m.save()
         persist()
-        if (prefs.haptics) measureView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+        if (prefs.haptics) measureView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         refresh()
     }
 

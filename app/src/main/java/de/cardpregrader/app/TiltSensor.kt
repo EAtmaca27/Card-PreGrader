@@ -5,6 +5,7 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import de.cardpregrader.measure.Hysteresis
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
@@ -27,11 +28,15 @@ class TiltSensor(context: Context, private val onChange: () -> Unit) : SensorEve
         private set
 
     val tilt get() = hypot(tiltX, tiltY)
-    val isStill get() = motion < STILL
-    val isLevel get() = tilt < LEVEL
+    private val still = Hysteresis(STILL, 1.6f * STILL)
+    private val level = Hysteresis(LEVEL, LEVEL + 0.5f)
+    val isStill get() = still.on
+    val isLevel get() = level.on
 
     fun start() {
         stop()
+        // Without a gyroscope only the image can tell whether the phone is still.
+        if (gyro == null) still.update(0f)
         gravity?.let { sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_UI) }
         gyro?.let { sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_UI) }
     }
@@ -42,9 +47,11 @@ class TiltSensor(context: Context, private val onChange: () -> Unit) : SensorEve
         val (x, y, z) = e.values
         if (e.sensor.type == Sensor.TYPE_GYROSCOPE) {
             motion += (sqrt(x * x + y * y + z * z) - motion) * 0.25f
+            still.update(motion)
         } else {
             tiltX += (Math.toDegrees(atan2(x, abs(z)).toDouble()).toFloat() - tiltX) * 0.3f
             tiltY += (Math.toDegrees(atan2(y, abs(z)).toDouble()).toFloat() - tiltY) * 0.3f
+            level.update(tilt)
         }
         onChange()
     }
@@ -53,6 +60,8 @@ class TiltSensor(context: Context, private val onChange: () -> Unit) : SensorEve
 
     companion object {
         const val STILL = 0.05f
-        const val LEVEL = 1f
+
+        /** Degrees. The four outer lines remove the remaining perspective, so this does not limit the accuracy. */
+        const val LEVEL = 1.5f
     }
 }
