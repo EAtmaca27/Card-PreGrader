@@ -5,6 +5,7 @@
         <TextView style="@style/Body" android:layout_marginBottom="28dp" android:text="@string/menu_subtitle" android:textColor="?attr/cgMuted" />
         <include android:id="@+id/menu_photo" layout="@layout/menu_item" />
         <include android:id="@+id/menu_live" layout="@layout/menu_item" />
+        <include android:id="@+id/menu_gallery" layout="@layout/menu_item" />
         <include android:id="@+id/menu_settings" layout="@layout/menu_item" />
     </LinearLayout>
 </ScrollView>

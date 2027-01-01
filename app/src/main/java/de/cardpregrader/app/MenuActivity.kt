@@ -19,6 +19,7 @@ class MenuActivity : BaseActivity() {
         fitInsets(findViewById(R.id.root))
         item(R.id.menu_photo, R.string.menu_photo, R.string.menu_photo_hint, Intent(this, CardActivity::class.java))
         item(R.id.menu_live, R.string.menu_live, R.string.menu_live_hint, Intent(this, CardActivity::class.java).putExtra(CardActivity.EXTRA_LIVE, true))
+        item(R.id.menu_gallery, R.string.gallery, R.string.menu_gallery_hint, Intent(this, GalleryActivity::class.java))
         item(R.id.menu_settings, R.string.settings, R.string.menu_settings_hint, Intent(this, SettingsActivity::class.java))
 
         if (prefs.folder == null && !prefs.folderAsked) askForFolder()
