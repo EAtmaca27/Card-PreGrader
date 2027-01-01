@@ -117,17 +117,26 @@ class CameraController(
         camera?.cameraControl?.startFocusAndMetering(FocusMeteringAction.Builder(point).disableAutoCancel().build())
     }
 
-    fun takePhoto(onDone: (PhotoSource) -> Unit) {
+    /** Gibt die Kamera frei; das Licht geht dabei aus. */
+    fun unbind() {
+        provider?.unbindAll()
+        camera = null
+        capture = null
+        analysis = null
+    }
+
+    /** [onJpeg] läuft im Hintergrund. */
+    fun takePhoto(onJpeg: (ByteArray, Int) -> Unit) {
         val c = capture ?: return onError(IllegalStateException("Kamera noch nicht bereit"))
         c.takePicture(worker, object : ImageCapture.OnImageCapturedCallback() {
             override fun onCaptureSuccess(image: ImageProxy) {
                 try {
-                    val photo = image.use {
+                    val rotation = image.imageInfo.rotationDegrees
+                    val bytes = image.use {
                         val buf = it.planes[0].buffer
-                        val bytes = ByteArray(buf.remaining()).also(buf::get)
-                        PhotoSource.decode(bytes, it.imageInfo.rotationDegrees)
+                        ByteArray(buf.remaining()).also(buf::get)
                     }
-                    main.execute { onDone(photo) }
+                    onJpeg(bytes, rotation)
                 } catch (e: Throwable) {
                     main.execute { onError(e) }
                 }

@@ -20,7 +20,7 @@ import de.cardpregrader.measure.Side
 import kotlin.math.atan2
 import kotlin.math.hypot
 
-private fun linePaint(context: Context, color: Int, width: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+internal fun linePaint(context: Context, color: Int, width: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
     this.color = context.getColor(color)
     style = Paint.Style.STROKE
     strokeWidth = width
@@ -183,7 +183,7 @@ class OverviewView(context: Context, attrs: AttributeSet?) : View(context, attrs
     }
 }
 
-private fun drawOverview(canvas: Canvas, src: ImageSource, m: Measurement, w: Float, h: Float, outer: Paint, inner: Paint) {
+internal fun drawOverview(canvas: Canvas, src: ImageSource, m: Measurement, w: Float, h: Float, outer: Paint, inner: Paint) {
     val s = minOf(w / src.width, h / src.height)
     val toView = Matrix().apply {
         setScale(s, s)
