@@ -35,13 +35,24 @@ class GuideView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         typeface = context.designFont(R.attr.cgFontStrong)
         setShadowLayer(4 * dp, 0f, 0f, Color.BLACK)
     }
+    private val ring = RectF()
     private var wasLevel = false
+
+    /** Called with every sensor value while the view is visible. */
+    var onSensor: ((TiltSensor) -> Unit)? = null
+
+    /** What is missing for the automatic photo; null hides it. */
+    var status: String? = null
+
+    /** Progress of holding still, 0 to 1. */
+    var progress = 0f
     private val sensor = TiltSensor(context, ::onTilt)
 
     private fun onTilt() {
         val level = sensor.isLevel
         if (level && !wasLevel) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         wasLevel = level
+        onSensor?.invoke(sensor)
         invalidate()
     }
 
@@ -72,6 +83,17 @@ class GuideView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         cross(canvas, x, y, 22 * dp, mark)
         text.color = color
         canvas.drawText(String.format(Locale.GERMANY, "%.1f°", tilt), cx, cy + 54 * dp, text)
+        if (progress > 0) {
+            val r = 34 * dp
+            ring.set(cx - r, cy - r, cx + r, cy + r)
+            mark.color = good
+            canvas.drawArc(ring, -90f, 360 * progress, false, halo)
+            canvas.drawArc(ring, -90f, 360 * progress, false, mark)
+        }
+        status?.let {
+            text.color = Color.WHITE
+            canvas.drawText(it, cx, cy + 84 * dp, text)
+        }
     }
 
     private fun cross(canvas: Canvas, x: Float, y: Float, r: Float, p: Paint) {

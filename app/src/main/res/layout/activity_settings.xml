@@ -41,6 +41,8 @@
             <RadioButton android:id="@+id/zoom_3" style="@style/Segment" android:text="3×" />
         </RadioGroup>
         <Space android:layout_width="0dp" android:layout_height="8dp" />
+        <Switch android:id="@+id/auto_shot" style="@style/SwitchRow" android:text="@string/auto_shot" />
+        <View style="@style/Divider" />
         <Switch android:id="@+id/haptics" style="@style/SwitchRow" android:text="@string/haptics" />
         <View style="@style/Divider" />
 
