@@ -54,6 +54,12 @@ class Measurement(private val guide: List<Pt>) {
         if (index > 0) index--
     }
 
+    /** Zwischenstand als Text: erste Zeile Index, danach eine Zeile je Linie. */
+    fun encode(): String = buildString {
+        append(index)
+        for (s in STEPS) lines[s]?.let { append("\n${s.side} ${s.edge} ${it.a.x} ${it.a.y} ${it.b.x} ${it.b.y}") }
+    }
+
     private fun prepareCurrent() {
         val s = current ?: return
         if (s.edge == Edge.OUTER) {
@@ -148,6 +154,20 @@ class Measurement(private val guide: List<Pt>) {
     }
 
     companion object {
+        fun decode(guide: List<Pt>, text: String): Measurement {
+            val rows = text.lines()
+            val m = Measurement(guide)
+            for (r in rows.drop(1)) {
+                val f = r.split(' ')
+                val (ax, ay, bx, by) = f.drop(2).map(String::toDouble)
+                m.lines[Step(Side.valueOf(f[0]), Edge.valueOf(f[1]))] = Line(Pt(ax, ay), Pt(bx, by))
+            }
+            m.index = rows[0].toInt().coerceIn(0, STEPS.size)
+            require(STEPS.take(m.index).all { it in m.lines })
+            m.prepareCurrent()
+            return m
+        }
+
         /** Reihenfolge: rechts, links, oben, unten; jeweils erst außen, dann innen. */
         val STEPS = Side.entries.flatMap { listOf(Step(it, Edge.OUTER), Step(it, Edge.INNER)) }
     }

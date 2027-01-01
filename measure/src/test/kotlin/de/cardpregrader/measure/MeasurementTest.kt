@@ -62,6 +62,17 @@ class MeasurementTest {
         assertEquals(before, m.gap(Side.LEFT)!!.mm, 1e-9)
     }
 
+    @Test fun interruptedMeasurementCanBeContinued() {
+        val full = measured()
+        repeat(3) { full.undo() }
+        val m = Measurement.decode(guide, full.encode())
+        assertEquals(5, m.index)
+        assertEquals(full.line(m.current!!), m.line(m.current!!))
+        while (!m.done) m.save()
+        for ((s, mm) in borders) assertEquals(mm, m.gap(s)!!.mm, 1e-6)
+        assertFailsWith<Exception> { Measurement.decode(guide, "4\nRIGHT OUTER 1 2 3") }
+    }
+
     @Test fun innerOutsideOuterGivesNoRatio() {
         val m = measured()
         m.undo()
