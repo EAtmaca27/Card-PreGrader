@@ -35,8 +35,8 @@ class MenuActivity : BaseActivity() {
 
     private fun askForFolder() {
         AlertDialog.Builder(this).setTitle(R.string.folder_ask).setMessage(R.string.folder_ask_text)
-            .setPositiveButton(R.string.folder_pick) { _, _ -> prefs.folderAsked = true; pickFolder.launch(null) }
-            .setNegativeButton(R.string.later) { _, _ -> prefs.folderAsked = true }
+            .setPositiveButton(R.string.folder_pick) { _, _ -> prefs.folderAsked = true; pickFolder.launch(CardStore.PICTURES) }
+            .setNegativeButton(R.string.not_now) { _, _ -> prefs.folderAsked = true }
             .show()
     }
 

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import android.provider.DocumentsContract
 import de.cardpregrader.measure.CardFiles
 import de.cardpregrader.measure.CardState
 import de.cardpregrader.measure.Face
@@ -240,5 +241,8 @@ class CardStore(private val context: Context) {
     companion object {
         const val INBOX = "Pregrader"
         const val DONE = "Centered Cards"
+
+        /** Startpunkt der Ordnerauswahl; die oberste Ebene gibt Android nicht frei. */
+        val PICTURES: Uri = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Pictures")
     }
 }

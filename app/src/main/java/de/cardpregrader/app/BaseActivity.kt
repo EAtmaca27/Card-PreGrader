@@ -90,7 +90,7 @@ abstract class BaseActivity : ComponentActivity() {
                             startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.fromParts("package", packageName, null)))
                         }
                     }
-                    .setNegativeButton(R.string.later, null)
+                    .setNegativeButton(R.string.not_now, null)
                     .show()
             }
         }
