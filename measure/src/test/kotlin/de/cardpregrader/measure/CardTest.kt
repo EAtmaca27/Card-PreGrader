@@ -44,6 +44,13 @@ class CardTest {
         assertEquals(1, Psa.grade(91.0, null))
     }
 
+    @Test fun versions() {
+        assertTrue(isNewerVersion("v0.10", "0.9.5"))
+        assertTrue(isNewerVersion("1.0.1", "1.0"))
+        assertFalse(isNewerVersion("0.3", "0.3.0"))
+        assertFalse(isNewerVersion("0.2", "0.3"))
+    }
+
     @Test fun fileNames() {
         assertEquals("Karte_1" to Face.BACK, CardFiles.parse("Karte_1_hinten.jpg"))
         assertEquals("Karte_1" to Face.FRONT, CardFiles.parse(CardFiles.photo("Karte_1", Face.FRONT)))

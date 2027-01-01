@@ -1,8 +1,12 @@
 package de.cardpregrader.app
 
+import android.app.AlertDialog
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.util.TypedValue
 import android.view.View
 import android.widget.Toast
@@ -64,6 +68,37 @@ abstract class BaseActivity : ComponentActivity() {
             val r = runCatching(work)
             runOnUiThread { if (!isDestroyed) r.onSuccess(done).onFailure(failed) }
         }
+    }
+
+    /** Sucht ein Update; [quiet] meldet weder „aktuell“ noch Netzfehler und installiert nach Wunsch selbst. */
+    protected fun checkForUpdate(quiet: Boolean, finished: () -> Unit = {}) {
+        val updater = Updater(this)
+        load({ updater.check() }, failed = { finished(); if (!quiet) toast(it) }) { r ->
+            finished()
+            prefs.lastCheck = System.currentTimeMillis()
+            when {
+                r == null -> if (!quiet) Toast.makeText(this, R.string.update_none, Toast.LENGTH_LONG).show()
+                quiet && prefs.autoInstall && packageManager.canRequestPackageInstalls() -> installUpdate(updater, r)
+                else -> AlertDialog.Builder(this)
+                    .setTitle(getString(R.string.update_found, r.version))
+                    .setMessage(r.notes)
+                    .setPositiveButton(R.string.update_install) { _, _ ->
+                        if (packageManager.canRequestPackageInstalls()) {
+                            installUpdate(updater, r)
+                        } else {
+                            Toast.makeText(this, R.string.update_allow, Toast.LENGTH_LONG).show()
+                            startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.fromParts("package", packageName, null)))
+                        }
+                    }
+                    .setNegativeButton(R.string.later, null)
+                    .show()
+            }
+        }
+    }
+
+    private fun installUpdate(updater: Updater, r: Updater.Release) {
+        Toast.makeText(this, R.string.update_loading, Toast.LENGTH_LONG).show()
+        load({ updater.install(r) }) {}
     }
 
     protected fun toast(e: Throwable) {

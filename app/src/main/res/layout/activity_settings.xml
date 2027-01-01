@@ -28,7 +28,10 @@
         </RadioGroup>
         <Switch android:id="@+id/haptics" style="@style/Body" android:minHeight="48dp" android:text="@string/haptics" />
 
-        <LinearLayout android:id="@+id/updates" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        <TextView style="@style/Section" android:text="@string/updates" />
+        <Switch android:id="@+id/auto_check" style="@style/Body" android:minHeight="48dp" android:text="@string/auto_check" />
+        <Switch android:id="@+id/auto_install" style="@style/Body" android:minHeight="48dp" android:text="@string/auto_install" />
+        <Button android:id="@+id/check_now" style="@style/Button" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/check_now" />
 
         <TextView style="@style/Section" android:text="@string/about" />
         <TextView android:id="@+id/version" style="@style/Body" />

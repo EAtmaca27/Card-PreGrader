@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
 import android.widget.Button
 import android.widget.RadioGroup
@@ -41,6 +42,18 @@ class SettingsActivity : BaseActivity() {
 
         findViewById<View>(R.id.folder_change).setOnClickListener { pickFolder.launch(null) }
         showFolder()
+
+        toggle(R.id.auto_check, prefs.autoCheck) { prefs.autoCheck = it }
+        toggle(R.id.auto_install, prefs.autoInstall) {
+            prefs.autoInstall = it
+            if (it && !packageManager.canRequestPackageInstalls()) {
+                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.fromParts("package", packageName, null)))
+            }
+        }
+        findViewById<View>(R.id.check_now).setOnClickListener { b ->
+            b.isEnabled = false
+            checkForUpdate(quiet = false) { b.isEnabled = true }
+        }
 
         findViewById<View>(R.id.grades).setOnClickListener {
             val rows = Psa.LIMITS.joinToString("\n") { (g, f, b) -> getString(R.string.grade_row, g, f, 100 - f, b, 100 - b) }
