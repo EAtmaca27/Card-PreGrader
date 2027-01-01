@@ -5,10 +5,33 @@ import android.net.Uri
 
 /** Einstellungen der App. */
 class Prefs(context: Context) {
-    private val p = context.applicationContext.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    // In attachBaseContext gibt es noch keinen applicationContext.
+    private val p = (context.applicationContext ?: context).getSharedPreferences("settings", Context.MODE_PRIVATE)
 
     /** Vom Nutzer gewählter Kartenordner; null, solange keiner gewählt ist. */
     var folder: Uri?
         get() = p.getString("folder", null)?.let(Uri::parse)
         set(v) = p.edit().putString("folder", v?.toString()).apply()
+
+    var theme: String
+        get() = p.getString("theme", SYSTEM)!!
+        set(v) = p.edit().putString("theme", v).apply()
+
+    var design: String
+        get() = p.getString("design", Designs.STANDARD.key)!!
+        set(v) = p.edit().putString("design", v).apply()
+
+    var zoom: Float
+        get() = p.getFloat("zoom", 2f)
+        set(v) = p.edit().putFloat("zoom", v).apply()
+
+    var haptics: Boolean
+        get() = p.getBoolean("haptics", true)
+        set(v) = p.edit().putBoolean("haptics", v).apply()
+
+    companion object {
+        const val SYSTEM = "system"
+        const val LIGHT = "light"
+        const val DARK = "dark"
+    }
 }

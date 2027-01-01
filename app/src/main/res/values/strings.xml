@@ -43,4 +43,24 @@
     <string name="steady">Ruhig und gerade</string>
     <string name="hold_still">Ruhiger halten</string>
     <string name="level">Handy gerade halten</string>
+    <string name="settings">Einstellungen</string>
+    <string name="appearance">Darstellung</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="design">Design</string>
+    <string name="design_current">Design: %s</string>
+    <string name="design_standard">Standard</string>
+    <string name="folder">Kartenordner</string>
+    <string name="folder_hint">Darin liegen „Pregrader“ für unbearbeitete und „Centered Cards“ für benotete Karten. Beim Ändern ziehen alle Karten mit um.</string>
+    <string name="folder_change">Ordner ändern</string>
+    <string name="folder_moving">Karten werden verschoben …</string>
+    <string name="camera">Kamera und Bedienung</string>
+    <string name="zoom">Zoom beim Start</string>
+    <string name="haptics">Vibration</string>
+    <string name="about">Über die App</string>
+    <string name="version">Version %s</string>
+    <string name="grades">Centering-Grenzen ansehen</string>
+    <string name="grade_row">PSA %1$d: vorne %2$d/%3$d, hinten %4$d/%5$d</string>
+    <string name="grades_note">Die Note zeigt nur, was das Centering höchstens zulässt. Ecken, Kanten und Oberfläche prüft die App nicht.</string>
 </resources>

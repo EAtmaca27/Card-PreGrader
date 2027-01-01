@@ -20,13 +20,13 @@ class GuideView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 2 * resources.displayMetrics.density
-        color = context.getColor(R.color.outer)
+        color = context.designColor(R.attr.cgOuter)
     }
     private val shade = Paint().apply { color = Color.argb(110, 0, 0, 0) }
 
     private val dp = resources.displayMetrics.density
-    private val good = context.getColor(R.color.good)
-    private val warn = context.getColor(R.color.warn)
+    private val good = context.designColor(R.attr.cgGood)
+    private val warn = context.designColor(R.attr.cgWarn)
     private val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 5 * dp; color = Color.argb(120, 0, 0, 0) }
     private val mark = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.5f * dp }
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
