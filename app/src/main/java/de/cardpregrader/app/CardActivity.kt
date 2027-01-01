@@ -11,33 +11,31 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
-import android.text.SpannableStringBuilder
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
-import android.widget.ListView
-import android.widget.RadioGroup
 import android.widget.TextView
+import android.widget.Toast
 import android.widget.ToggleButton
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.view.PreviewView
 import de.cardpregrader.measure.guideRect
+import de.cardpregrader.measure.CardState
 import de.cardpregrader.measure.Edge
+import de.cardpregrader.measure.Face
+import de.cardpregrader.measure.FaceState
 import de.cardpregrader.measure.Measurement
-import de.cardpregrader.measure.Ratio
-import de.cardpregrader.measure.Side
-import java.util.Locale
 
-class MainActivity : BaseActivity() {
+/** Aufnahme und Messung einer Karte: fotografieren, live messen oder eine gespeicherte Karte öffnen. */
+class CardActivity : BaseActivity() {
     override val alwaysDark = true
     private lateinit var cameraScreen: View
     private lateinit var measureScreen: View
     private lateinit var permissionScreen: View
-    private lateinit var sessionsScreen: View
     private lateinit var preview: PreviewView
     private lateinit var measureView: MeasureView
     private lateinit var overview: OverviewView
@@ -47,9 +45,21 @@ class MainActivity : BaseActivity() {
 
     internal var measurement: Measurement? = null
         private set
-    /** Speicherort der laufenden Messung; bei Live erst vorhanden, wenn das erste Bild abgelegt ist. */
-    internal var session: Session? = null
+    private lateinit var store: CardStore
+
+    /** Karte in Arbeit; bei Live erst vorhanden, wenn das erste Bild abgelegt ist. */
+    internal var cardName: String? = null
         private set
+    private var finishedCard = false
+    internal var face = Face.FRONT
+        private set
+    private var state = CardState()
+
+    /** Seiten, zu denen ein Bild vorliegt. */
+    private var photographed = emptySet<Face>()
+
+    /** Nach der Aufnahme der Rückseite gleich weitermessen, statt nach der nächsten Karte zu fragen. */
+    private var measureAfterShot = false
     private var liveSource: LiveSource? = null
     private var live = false
     private var busy = false
@@ -64,7 +74,11 @@ class MainActivity : BaseActivity() {
     private var permissionBlocked = false
 
     private val pickImage = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) importImage(uri)
+        val name = cardName
+        if (uri != null && name != null) background(R.string.importing) {
+            store.putPhoto(name, Face.BACK, Photo.read(this, uri))
+            openFace(Face.BACK)
+        }
     }
 
     private val back = object : OnBackPressedCallback(false) {
@@ -73,11 +87,10 @@ class MainActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        setContentView(R.layout.activity_card)
         cameraScreen = findViewById(R.id.camera_screen)
         measureScreen = findViewById(R.id.measure_screen)
         permissionScreen = findViewById(R.id.permission_screen)
-        sessionsScreen = findViewById(R.id.sessions_screen)
         preview = findViewById(R.id.preview)
         measureView = findViewById(R.id.measure)
         overview = findViewById(R.id.overview)
@@ -90,12 +103,17 @@ class MainActivity : BaseActivity() {
         preview.implementationMode = PreviewView.ImplementationMode.COMPATIBLE
         preview.scaleType = PreviewView.ScaleType.FIT_CENTER
         camera = CameraController(this, preview, ::showError)
+        store = CardStore(this)
+        live = intent.getBooleanExtra(EXTRA_LIVE, false)
+        findViewById<View>(R.id.skip_back).setOnClickListener { if (!busy) askNext() }
+        findViewById<View>(R.id.retake).setOnClickListener {
+            if (!busy) {
+                face = Face.FRONT
+                showCameraTexts()
+            }
+        }
         onBackPressedDispatcher.addCallback(this, back)
 
-        findViewById<RadioGroup>(R.id.mode).setOnCheckedChangeListener { _, id ->
-            live = id == R.id.mode_live
-            startCamera()
-        }
         shutter.setOnClickListener { shoot() }
         torch.setOnCheckedChangeListener { _, on -> camera.setTorch(on) }
         findViewById<View>(R.id.info).setOnClickListener {
@@ -107,17 +125,16 @@ class MainActivity : BaseActivity() {
             if (e.actionMasked == MotionEvent.ACTION_UP) camera.focus(e.x, e.y)
             true
         }
-        findViewById<View>(R.id.save).setOnClickListener { save() }
+        findViewById<View>(R.id.save).setOnClickListener { if (measurement?.done == true) next() else save() }
         findViewById<View>(R.id.undo).setOnClickListener { undo() }
-        findViewById<View>(R.id.new_card).setOnClickListener { leave() }
+        findViewById<View>(R.id.leave).setOnClickListener { leave() }
         findViewById<View>(R.id.rotate).setOnClickListener { rotate() }
-        for (id in listOf(R.id.import_image, R.id.permission_import)) findViewById<View>(id).setOnClickListener {
-            if (!busy) pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        findViewById<View>(R.id.switch_side).setOnClickListener {
+            if (!busy) {
+                persist()
+                background(R.string.importing) { openFace(other(face)) }
+            }
         }
-        for (id in listOf(R.id.sessions, R.id.permission_sessions)) findViewById<View>(id).setOnClickListener {
-            if (!busy) showSessions()
-        }
-        findViewById<View>(R.id.sessions_close).setOnClickListener { leave() }
         measureView.onChanged = ::refresh
         measureView.onTap = ::save
         findViewById<View>(R.id.permission_button).setOnClickListener {
@@ -127,13 +144,20 @@ class MainActivity : BaseActivity() {
                 askPermission.launch(Manifest.permission.CAMERA)
             }
         }
-        if (!hasPermission()) askPermission.launch(Manifest.permission.CAMERA)
+        val name = intent.getStringExtra(EXTRA_CARD)
+        if (name != null) {
+            finishedCard = intent.getBooleanExtra(EXTRA_FINISHED, false)
+            cameraScreen.visibility = View.INVISIBLE
+            open(name)
+        } else if (!hasPermission()) {
+            askPermission.launch(Manifest.permission.CAMERA)
+        }
     }
 
     override fun onStart() {
         super.onStart()
         // Auch nach der Rückkehr aus den Systemeinstellungen.
-        if (measurement == null && !busy && sessionsScreen.visibility != View.VISIBLE) startCamera()
+        if (measurement == null && !busy) startCamera()
     }
 
     override fun onStop() {
@@ -152,7 +176,7 @@ class MainActivity : BaseActivity() {
         val ok = hasPermission()
         permissionScreen.visibility = if (ok) View.GONE else View.VISIBLE
         shutter.setText(if (live) R.string.start_live else R.string.capture)
-        findViewById<TextView>(R.id.camera_hint).setText(if (live) R.string.hint_live else R.string.hint_photo)
+        showCameraTexts()
         if (!ok) return
         shutter.isEnabled = false
         camera.bind(live) { max ->
@@ -188,34 +212,104 @@ class MainActivity : BaseActivity() {
         shutter.isEnabled = false
         if (live) return startLive()
         findViewById<TextView>(R.id.camera_hint).setText(R.string.capturing)
+        val side = face
+        val known = cardName
         camera.takePhoto { jpeg, rotation ->
-            val s = Session.create(this, jpeg, rotation)
-            // Zuerst in die Galerie: so bleibt das Foto auch erhalten, wenn danach etwas schiefgeht.
-            val exported = runCatching { s.exportPhoto(this) }
-            open(s)
-            exported.onFailure { runOnUiThread { toast(it) } }
+            val name = known ?: store.newName()
+            store.putPhoto(name, side, Photo(jpeg, rotation))
+            runOnUiThread { if (!isDestroyed) captured(name, side) }
         }
     }
 
-    /** Lädt das Foto im Hintergrund und öffnet die Messung an der gespeicherten Stelle. */
-    private fun open(s: Session) {
-        val photo = s.openPhoto()
-        val m = s.measurement()
-        runOnUiThread { if (!isDestroyed) beginMeasure(photo, m, s) }
+    private fun showCameraTexts() {
+        val second = face == Face.BACK
+        findViewById<TextView>(R.id.camera_title).setText(if (live) R.string.live_title else if (second) R.string.shoot_back else R.string.shoot_front)
+        findViewById<TextView>(R.id.camera_hint).setText(if (live) R.string.hint_live else R.string.hint_photo)
+        findViewById<View>(R.id.capture_row).visibility = if (second && !live && !measureAfterShot) View.VISIBLE else View.GONE
     }
 
-    internal fun importImage(uri: Uri) = background(R.string.importing) { open(Session.fromUri(this, uri)) }
+    private fun captured(name: String, side: Face) {
+        busy = false
+        torch.isChecked = false
+        cardName = name
+        photographed = photographed + side
+        shutter.isEnabled = true
+        when {
+            measureAfterShot -> background(R.string.importing) { openFace(Face.BACK) }
+            side == Face.FRONT -> {
+                face = Face.BACK
+                showCameraTexts()
+            }
+            else -> askNext()
+        }
+    }
+
+    /** Karte ist aufgenommen: nächste Karte oder messen. */
+    private fun askNext() {
+        val name = cardName ?: return
+        showCameraTexts()
+        val options = arrayOf(R.string.next_card, R.string.to_centering, R.string.retake_back, R.string.to_menu)
+        AlertDialog.Builder(this).setTitle(R.string.card_saved).setCancelable(false)
+            .setItems(options.map(::getString).toTypedArray()) { _, i ->
+                when (options[i]) {
+                    R.string.next_card -> nextCard()
+                    R.string.to_centering -> open(name)
+                    R.string.retake_back -> face = Face.BACK
+                    else -> finish()
+                }
+            }.show()
+    }
+
+    private fun nextCard() {
+        cardName = null
+        finishedCard = false
+        face = Face.FRONT
+        state = CardState()
+        photographed = emptySet()
+        measureAfterShot = false
+        showCamera()
+    }
+
+    /** Öffnet die erste noch nicht gemessene Seite an der gespeicherten Stelle. */
+    private fun open(name: String) {
+        cardName = name
+        background(R.string.importing) {
+            val c = store.find(name, finishedCard)
+            openFace(Face.entries.firstOrNull { it in c.images && !c.state.isMeasured(it) } ?: c.images.keys.min(), c)
+        }
+    }
+
+    /** Lädt im Hintergrund das Bild einer Seite und zeigt die Messung. */
+    private fun openFace(side: Face, card: Card = store.find(cardName!!, finishedCard)) {
+        val (photo, s) = store.load(card, side)
+        runOnUiThread {
+            if (isDestroyed) return@runOnUiThread
+            face = side
+            photographed = card.images.keys
+            state = card.state.with(side, s)
+            measureAfterShot = false
+            beginMeasure(photo, s.measurement())
+        }
+    }
+
+    private fun other(f: Face) = if (f == Face.FRONT) Face.BACK else Face.FRONT
 
     private fun rotate() {
-        val s = session ?: return
+        val name = cardName ?: return
+        val s = state.faces[face] ?: return
         if (busy) return
-        background(R.string.importing) { s.rotate(); open(s) }
+        val turned = state.with(face, s.rotated())
+        background(R.string.importing) {
+            store.saveState(name, finishedCard, turned)
+            openFace(face)
+        }
     }
 
     private fun background(label: Int, work: () -> Unit) {
         busy = true
         shutter.isEnabled = false
         findViewById<TextView>(R.id.camera_hint).setText(label)
+        findViewById<TextView>(R.id.step_hint).setText(label)
         io.execute {
             try {
                 work()
@@ -231,7 +325,7 @@ class MainActivity : BaseActivity() {
             val u = image.use { runCatching { tracker.process(it) } }
             runOnUiThread {
                 // Bilder einer beendeten Messung verwerfen.
-                if (activeTracker === tracker) u.onSuccess(::showLive).onFailure { busy = false; leave(); showError(it) }
+                if (activeTracker === tracker) u.onSuccess(::showLive).onFailure { toast(it); busy = false; leave() }
             }
         }
         activeTracker = tracker
@@ -242,7 +336,7 @@ class MainActivity : BaseActivity() {
     private fun showLive(u: LiveTracker.Update) {
         val src = liveSource ?: LiveSource(u.width, u.height).also {
             liveSource = it
-            beginMeasure(it, Measurement(guideRect(u.width.toDouble(), u.height.toDouble())), null)
+            beginMeasure(it, Measurement(guideRect(u.width.toDouble(), u.height.toDouble())))
             u.frame?.let { f -> storeLiveFrame(f, u) }
         }
         val nowLost = u.frame == null
@@ -259,36 +353,50 @@ class MainActivity : BaseActivity() {
     private fun storeLiveFrame(frame: Bitmap, u: LiveTracker.Update) {
         val m = measurement
         val toRef = Matrix(u.toRef)
+        val side = face
+        val known = cardName
+        liveStored = false
         io.execute {
             val r = runCatching {
                 val upright = Bitmap.createBitmap(u.width, u.height, Bitmap.Config.ARGB_8888)
                 Canvas(upright).drawBitmap(frame, toRef, null)
-                Session.fromBitmap(this, upright)
+                (known ?: store.newName()).also { store.putPhoto(it, side, Photo.of(upright)) }
             }
             runOnUiThread {
                 r.onFailure(::toast)
                 r.onSuccess {
                     if (measurement === m) {
-                        session = it
+                        cardName = it
+                        photographed = photographed + side
+                        state = state.with(side, FaceState(0, u.width, u.height))
+                        liveStored = true
                         persist()
-                        if (m?.done == true) exportResult()
-                    } else {
-                        io.execute { it.delete() }
+                        refresh()
+                    } else if (known == null) {
+                        discard(it)
                     }
                 }
             }
         }
     }
 
-    internal fun beginMeasure(source: ImageSource, m: Measurement, s: Session?) {
+    private var liveStored = false
+
+    private fun discard(name: String) {
+        val work = Runnable { runCatching { store.delete(store.find(name, false)) } }
+        if (io.isShutdown) Thread(work).start() else io.execute(work)
+    }
+
+    internal fun beginMeasure(source: ImageSource, m: Measurement) {
         busy = false
         lost = false
-        session = s
         if (source !is LiveSource) {
+            activeTracker = null
+            camera.onFrame = null
+            liveSource = null
             torch.isChecked = false
             camera.unbind()
         }
-        sessionsScreen.visibility = View.GONE
         permissionScreen.visibility = View.GONE
         measurement = m
         measureView.start(source, m)
@@ -301,16 +409,19 @@ class MainActivity : BaseActivity() {
         refresh()
     }
 
-    /** Zurück zur Kamera. Der Stand ist gespeichert und lässt sich unter „Messungen“ fortsetzen. */
+    /** Verlässt die Messung. Der Stand ist gespeichert und lässt sich in der Galerie fortsetzen. */
     private fun leave() {
         if (busy) return
         persist()
-        val s = session
+        val name = cardName
         // Ein Livebild ohne eine einzige Linie ist keine Messung.
-        if (liveSource != null && measurement?.index == 0) io.execute { s?.delete() }
-        session = null
+        if (liveSource != null && liveStored && face == Face.FRONT && measurement?.index == 0 && name != null) discard(name)
+        stopMeasure()
+        finish()
+    }
+
+    private fun stopMeasure() {
         torch.isChecked = false
-        sessionsScreen.visibility = View.GONE
         activeTracker = null
         camera.onFrame = null
         liveSource = null
@@ -321,9 +432,71 @@ class MainActivity : BaseActivity() {
         overview.measurement = null
         lost = false
         back.isEnabled = false
+    }
+
+    private fun showCamera() {
+        stopMeasure()
         measureScreen.visibility = View.GONE
         cameraScreen.visibility = View.VISIBLE
-        startCamera()
+        if (hasPermission()) startCamera() else askPermission.launch(Manifest.permission.CAMERA)
+    }
+
+    /** Seite ist gemessen: andere Seite messen, Rückseite nachholen oder abschließen. */
+    private fun next() {
+        if (busy || cardName == null) return
+        persist()
+        if (state.worstShare(face) == null) {
+            return Toast.makeText(this, R.string.invalid_lines, Toast.LENGTH_LONG).show()
+        }
+        val o = other(face)
+        when {
+            o in photographed && !state.isMeasured(o) -> background(R.string.importing) { openFace(o) }
+            o == Face.BACK && o !in photographed && !finishedCard -> askForBack()
+            else -> complete()
+        }
+    }
+
+    private fun askForBack() {
+        val options = listOfNotNull(
+            if (live) R.string.back_live else R.string.back_shoot,
+            R.string.back_pick,
+            R.string.back_none,
+        )
+        AlertDialog.Builder(this).setTitle(R.string.back_question)
+            .setItems(options.map(::getString).toTypedArray()) { _, i ->
+                when (options[i]) {
+                    R.string.back_pick -> pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    R.string.back_none -> complete()
+                    else -> {
+                        face = Face.BACK
+                        measureAfterShot = true
+                        showCamera()
+                    }
+                }
+            }.show()
+    }
+
+    private fun complete() {
+        val name = cardName ?: return
+        val s = state
+        background(R.string.finishing) {
+            val card = store.find(name, finishedCard)
+            val sources = s.faces.keys.filter { s.isMeasured(it) && it in card.images }.associateWith { store.load(card, it).first }
+            store.finish(card, s, renderResult(this, s, sources))
+            runOnUiThread { if (!isDestroyed) showGrade(s) }
+        }
+    }
+
+    private fun showGrade(s: CardState) {
+        busy = false
+        cardName = null
+        val details = s.faces.keys.sorted().filter(s::isMeasured)
+            .joinToString("\n\n") { getString(it.label()) + "\n" + ratiosText(s.faces.getValue(it).measurement()) }
+        val b = AlertDialog.Builder(this).setTitle(gradeText(s)).setCancelable(false)
+            .setMessage(details + "\n\n" + getString(R.string.grades_note))
+            .setNegativeButton(R.string.close) { _, _ -> stopMeasure(); finish() }
+        if (intent.getStringExtra(EXTRA_CARD) == null) b.setPositiveButton(R.string.next_card) { _, _ -> nextCard() }
+        b.show()
     }
 
     private fun save() {
@@ -335,7 +508,6 @@ class MainActivity : BaseActivity() {
         lastSave = now
         m.save()
         persist()
-        if (m.done) exportResult()
         if (prefs.haptics) measureView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
         refresh()
     }
@@ -347,47 +519,12 @@ class MainActivity : BaseActivity() {
     }
 
     private fun persist() {
-        val s = session ?: return
+        val name = cardName ?: return
         val m = measurement ?: return
-        runCatching { s.store(m) }.onFailure(::toast)
-    }
-
-    private fun exportResult() {
-        val s = session ?: return
-        val m = measurement ?: return
-        val copy = Measurement.decode(s.guide(), m.encode())
-        val text = results(copy).toString()
-        io.execute {
-            try {
-                s.exportResult(this, copy, text)
-            } catch (e: Throwable) {
-                runOnUiThread { toast(e) }
-            }
-        }
-    }
-
-    private fun showSessions() {
-        camera.unbind()
-        torch.isChecked = false
-        cameraScreen.visibility = View.GONE
-        permissionScreen.visibility = View.GONE
-        sessionsScreen.visibility = View.VISIBLE
-        back.isEnabled = true
-        val items = Session.list(this)
-        findViewById<View>(R.id.sessions_empty).visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
-        val list = findViewById<ListView>(R.id.sessions_list)
-        list.adapter = SessionAdapter(this, items, ::summary) { s ->
-            AlertDialog.Builder(this).setMessage(R.string.delete_question)
-                .setPositiveButton(R.string.delete) { _, _ -> s.delete(); showSessions() }
-                .setNegativeButton(R.string.cancel, null).show()
-        }
-        list.setOnItemClickListener { _, _, i, _ -> if (!busy) background(R.string.importing) { open(items[i]) } }
-    }
-
-    private fun summary(s: Session): String {
-        val m = s.measurement()
-        if (!m.done) return getString(R.string.progress, m.index)
-        return ratio(R.string.horizontal, m.leftRight()) + "\n" + ratio(R.string.vertical, m.topBottom())
+        if (liveSource != null && !liveStored) return
+        val f = state.faces[face] ?: return
+        state = state.with(face, f.copy(lines = m.encode()))
+        runCatching { store.saveState(name, finishedCard, state) }.onFailure(::toast)
     }
 
     private fun refresh() {
@@ -400,53 +537,31 @@ class MainActivity : BaseActivity() {
             hint.setText(R.string.done_hint)
         } else {
             val edge = getString(if (step.edge == Edge.OUTER) R.string.edge_outer else R.string.edge_inner)
-            title.text = getString(R.string.step, m.index + 1, getString(name(step.side)), edge)
+            title.text = getString(R.string.step, m.index + 1, getString(step.side.label()), edge)
             hint.setText(R.string.step_hint)
         }
         title.setTextColor(designColor(if (step == null) R.attr.cgGood else if (step.edge == Edge.OUTER) R.attr.cgOuter else R.attr.cgInner))
         if (lost) hint.setText(R.string.lost)
         hint.setTextColor(if (lost) designColor(R.attr.cgWarn) else designColor(R.attr.cgMuted))
-        findViewById<Button>(R.id.new_card).setText(if (step == null) R.string.new_card else R.string.later)
-        findViewById<View>(R.id.rotate).visibility = if (m.index == 0 && liveSource == null && session != null) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.save).isEnabled = step != null && !lost
+        findViewById<TextView>(R.id.face).setText(face.label())
+        findViewById<Button>(R.id.save).setText(if (step != null) R.string.save else if (other(face) in photographed && !state.isMeasured(other(face))) R.string.next_side else R.string.complete)
+        findViewById<View>(R.id.switch_side).visibility = if (liveSource == null && other(face) in photographed) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.rotate).visibility = if (m.index == 0 && liveSource == null && cardName != null) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.save).isEnabled = if (step == null) cardName != null else !lost
         findViewById<View>(R.id.undo).isEnabled = m.index > 0
-        findViewById<TextView>(R.id.results).text = results(m)
+        findViewById<TextView>(R.id.results).text = resultsText(m)
         measureView.invalidate()
         overview.invalidate()
-    }
-
-    private fun name(s: Side) = when (s) {
-        Side.RIGHT -> R.string.side_right
-        Side.LEFT -> R.string.side_left
-        Side.TOP -> R.string.side_top
-        Side.BOTTOM -> R.string.side_bottom
-    }
-
-    private fun results(m: Measurement): CharSequence {
-        val out = SpannableStringBuilder()
-        var approx = false
-        for (s in Side.entries) {
-            val g = m.gap(s)
-            if (g != null && !g.exact) approx = true
-            val v = g?.let { (if (it.exact) "" else "≈ ") + String.format(Locale.GERMANY, "%.2f mm", it.mm) } ?: "–"
-            out.append(getString(name(s))).append(": ").append(v).append('\n')
-        }
-        out.append(ratio(R.string.horizontal, m.leftRight())).append('\n')
-        out.append(ratio(R.string.vertical, m.topBottom()))
-        if (approx) out.append('\n').append(getString(R.string.approx_note))
-        return out
-    }
-
-    private fun ratio(label: Int, r: Ratio?): String {
-        val v = r?.let { (if (it.exact) "" else "≈ ") + String.format(Locale.GERMANY, "%.1f / %.1f %%", it.first, it.second) } ?: "–"
-        return "${getString(label)}: $v"
     }
 
     private fun showError(e: Throwable) {
         busy = false
         shutter.isEnabled = true
-        findViewById<TextView>(R.id.camera_hint).setText(if (live) R.string.hint_live else R.string.hint_photo)
         toast(e)
+        // Ohne geöffnete Karte und ohne Kamerabild gäbe es nichts anzuzeigen.
+        if (measurement == null && cameraScreen.visibility != View.VISIBLE) return finish()
+        showCameraTexts()
+        if (measurement != null) refresh()
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
@@ -464,4 +579,10 @@ class MainActivity : BaseActivity() {
     // Sonst blendet das System beim Loslassen die Lautstärke ein.
     override fun onKeyUp(keyCode: Int, event: KeyEvent) =
         if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) true else super.onKeyUp(keyCode, event)
+
+    companion object {
+        const val EXTRA_LIVE = "live"
+        const val EXTRA_CARD = "card"
+        const val EXTRA_FINISHED = "finished"
+    }
 }

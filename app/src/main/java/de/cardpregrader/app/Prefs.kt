@@ -13,6 +13,11 @@ class Prefs(context: Context) {
         get() = p.getString("folder", null)?.let(Uri::parse)
         set(v) = p.edit().putString("folder", v?.toString()).apply()
 
+    /** Die Frage nach dem Kartenordner kommt nur einmal. */
+    var folderAsked: Boolean
+        get() = p.getBoolean("folderAsked", false)
+        set(v) = p.edit().putBoolean("folderAsked", v).apply()
+
     var theme: String
         get() = p.getString("theme", SYSTEM)!!
         set(v) = p.edit().putString("theme", v).apply()
