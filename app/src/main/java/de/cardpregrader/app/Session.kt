@@ -13,6 +13,7 @@ import android.media.ExifInterface
 import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
+import de.cardpregrader.measure.guideRect
 import de.cardpregrader.measure.Measurement
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -37,7 +38,7 @@ class Session private constructor(private val dir: File) {
     /** Ergebnisbild in der Galerie, damit eine Korrektur es ersetzt statt ein zweites anzulegen. */
     private var resultUri: String? = null
 
-    fun guide() = GuideView.guideRect(width.toDouble(), height.toDouble())
+    fun guide() = guideRect(width.toDouble(), height.toDouble())
 
     fun measurement(): Measurement {
         val g = guide()

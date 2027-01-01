@@ -3,6 +3,7 @@ package de.cardpregrader.app
 import android.graphics.Bitmap
 import android.graphics.Matrix
 import androidx.camera.core.ImageProxy
+import de.cardpregrader.measure.guideRect
 import de.cardpregrader.measure.Gray
 import de.cardpregrader.measure.Homography
 import de.cardpregrader.measure.Pt
@@ -33,7 +34,7 @@ class LiveTracker {
         val f = factor.toDouble()
         val t = tracker
         val refToFrame = if (t == null) {
-            val guide = GuideView.guideRect(uw / f, uh / f).map { Pt(it.x, it.y) }
+            val guide = guideRect(uw / f, uh / f).map { Pt(it.x, it.y) }
             tracker = Tracker(gray, guide)
             Homography.identity()
         } else {

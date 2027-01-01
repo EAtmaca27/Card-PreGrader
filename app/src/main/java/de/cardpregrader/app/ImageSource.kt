@@ -8,6 +8,7 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
+import android.util.Size
 import de.cardpregrader.measure.Homography
 
 /** Bild, dessen Koordinaten aufrecht und in vollen Pixeln gemeint sind. */
@@ -53,6 +54,14 @@ class PhotoSource private constructor(
 
     companion object {
         private const val TILE = 2048
+
+        /** Größe des aufrechten Bildes. */
+        fun size(jpeg: ByteArray, rotation: Int): Size {
+            val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size, o)
+            check(o.outWidth > 0) { "Bild nicht lesbar" }
+            return if (rotation % 180 != 0) Size(o.outHeight, o.outWidth) else Size(o.outWidth, o.outHeight)
+        }
 
         fun decode(jpeg: ByteArray, rotation: Int): PhotoSource {
             var sample = 1

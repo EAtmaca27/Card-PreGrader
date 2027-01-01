@@ -19,6 +19,7 @@ import de.cardpregrader.measure.Line
 import de.cardpregrader.measure.Measurement
 import de.cardpregrader.measure.Pt
 import de.cardpregrader.measure.Side
+import de.cardpregrader.measure.guideRect
 import java.io.ByteArrayOutputStream
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -46,7 +47,7 @@ class MeasureFlowTest {
 
     private val w = 3000
     private val h = 4000
-    private val guide = GuideView.guideRect(w.toDouble(), h.toDouble())
+    private val guide = guideRect(w.toDouble(), h.toDouble())
     private val scale = (guide[1].x - guide[0].x) / CARD_W_MM
 
     /** Karte liegt 20 px neben dem Rahmen; Ränder in mm: links 2,95, rechts 3,5, oben 3,4, unten 3,1. */
