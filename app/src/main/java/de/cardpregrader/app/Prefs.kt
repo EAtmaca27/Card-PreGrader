@@ -29,6 +29,18 @@ class Prefs(context: Context) {
         get() = p.getBoolean("haptics", true)
         set(v) = p.edit().putBoolean("haptics", v).apply()
 
+    var autoCheck: Boolean
+        get() = p.getBoolean("autoCheck", true)
+        set(v) = p.edit().putBoolean("autoCheck", v).apply()
+
+    var autoInstall: Boolean
+        get() = p.getBoolean("autoInstall", false)
+        set(v) = p.edit().putBoolean("autoInstall", v).apply()
+
+    var lastCheck: Long
+        get() = p.getLong("lastCheck", 0)
+        set(v) = p.edit().putLong("lastCheck", v).apply()
+
     companion object {
         const val SYSTEM = "system"
         const val LIGHT = "light"

@@ -63,4 +63,13 @@
     <string name="grades">Centering-Grenzen ansehen</string>
     <string name="grade_row">PSA %1$d: vorne %2$d/%3$d, hinten %4$d/%5$d</string>
     <string name="grades_note">Die Note zeigt nur, was das Centering höchstens zulässt. Ecken, Kanten und Oberfläche prüft die App nicht.</string>
+    <string name="updates">Updates</string>
+    <string name="auto_check">Täglich nach Updates suchen</string>
+    <string name="auto_install">Updates automatisch installieren</string>
+    <string name="check_now">Jetzt nach Updates suchen</string>
+    <string name="update_none">Du hast die neueste Version.</string>
+    <string name="update_found">Version %s ist verfügbar</string>
+    <string name="update_install">Installieren</string>
+    <string name="update_loading">Update wird geladen …</string>
+    <string name="update_allow">Bitte erlaube der App, Updates zu installieren, und tippe dann erneut auf Installieren.</string>
 </resources>
