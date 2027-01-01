@@ -248,13 +248,13 @@ class CardActivity : BaseActivity() {
     private fun askNext() {
         val name = cardName ?: return
         showCameraTexts()
-        val options = arrayOf(R.string.next_card, R.string.to_centering, R.string.retake_back, R.string.to_menu)
+        val options = arrayOf(R.string.next_card, R.string.to_centering, if (Face.BACK in photographed) R.string.retake_back else R.string.back_shoot, R.string.to_menu)
         AlertDialog.Builder(this).setTitle(R.string.card_saved).setCancelable(false)
             .setItems(options.map(::getString).toTypedArray()) { _, i ->
                 when (options[i]) {
                     R.string.next_card -> nextCard()
                     R.string.to_centering -> open(name)
-                    R.string.retake_back -> face = Face.BACK
+                    R.string.retake_back, R.string.back_shoot -> face = Face.BACK
                     else -> finish()
                 }
             }.show()

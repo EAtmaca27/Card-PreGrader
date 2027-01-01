@@ -40,7 +40,7 @@ class SettingsActivity : BaseActivity() {
                 }.show()
         }
 
-        findViewById<View>(R.id.folder_change).setOnClickListener { pickFolder.launch(null) }
+        findViewById<View>(R.id.folder_change).setOnClickListener { pickFolder.launch(CardStore.PICTURES) }
         showFolder()
 
         toggle(R.id.auto_check, prefs.autoCheck) { prefs.autoCheck = it }

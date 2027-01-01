@@ -78,7 +78,8 @@
     <string name="shoot_back">Jetzt die Rückseite</string>
     <string name="live_title">Live-Centering</string>
     <string name="retake_front">Vorderseite wiederholen</string>
-    <string name="retake_back">Rückseite aufnehmen oder wiederholen</string>
+    <string name="retake_back">Rückseite wiederholen</string>
+    <string name="not_now">Später</string>
     <string name="skip_back">Ohne Rückseite</string>
     <string name="card_saved">Karte gespeichert</string>
     <string name="next_card">Weitere Karte</string>
