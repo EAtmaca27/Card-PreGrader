@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingTop="22dp" android:paddingBottom="12dp">
+    <TextView android:id="@+id/step" style="@style/Wrap.Head" android:layout_width="match_parent" android:textSize="22sp" />
+    <de.cardpregrader.app.StepBar android:id="@+id/progress" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="16dp" android:layout_marginBottom="16dp" />
+    <LinearLayout style="@style/Row" android:minHeight="72dp">
+        <TextView android:id="@+id/gap" style="@style/Wrap.Head" android:layout_width="0dp" android:layout_weight="1" android:fontFamily="@font/gabarito_700" android:layout_marginEnd="12dp" android:textSize="48sp" android:autoSizeTextType="uniform" android:autoSizeMaxTextSize="52sp" android:maxLines="1" android:layout_height="64dp" android:gravity="center_vertical" />
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="end" android:orientation="vertical">
+            <TextView android:id="@+id/ratio_label" style="@style/Wrap.Muted" />
+            <TextView android:id="@+id/ratio" style="@style/Wrap.Strong" android:textSize="22sp" android:gravity="end" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout style="@style/Row" android:layout_marginTop="12dp">
+        <Button android:id="@+id/undo" style="@style/Wide" android:layout_marginEnd="12dp" android:text="@string/undo" />
+        <Button android:id="@+id/save" style="@style/Wide.Primary" android:layout_weight="2" android:text="@string/save" android:textSize="20sp" />
+    </LinearLayout>
+    <TextView android:id="@+id/step_hint" style="@style/Hint" android:layout_marginTop="10dp" android:gravity="center" android:minLines="2" />
+</LinearLayout>

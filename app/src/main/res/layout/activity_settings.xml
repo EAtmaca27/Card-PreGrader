@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <LinearLayout android:id="@+id/header" style="@style/Header" android:background="?attr/cgHeader">
+        <ImageButton android:id="@+id/close" style="@style/Icon" android:contentDescription="@string/close" android:src="?attr/cgBack" />
+        <TextView style="@style/Title" android:layout_marginStart="8dp" android:text="@string/settings" />
+    </LinearLayout>
+    <ScrollView android:id="@+id/scroll" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingBottom="16dp">
+        <TextView style="@style/Section" android:layout_marginTop="8dp" android:text="@string/design" />
+        <LinearLayout android:id="@+id/design" android:layout_width="match_parent" android:layout_height="wrap_content" android:baselineAligned="false" android:orientation="horizontal" />
+
+        <LinearLayout android:id="@+id/element_section" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView style="@style/Section" android:layout_marginBottom="0dp" android:text="@string/element" />
+            <TextView style="@style/Hint" android:text="@string/element_hint" />
+            <LinearLayout android:id="@+id/elements" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:baselineAligned="false" android:orientation="horizontal" />
+        </LinearLayout>
+
+        <TextView style="@style/Section" android:text="@string/brightness" />
+        <RadioGroup android:id="@+id/theme" style="@style/Segments">
+            <RadioButton android:id="@+id/theme_system" style="@style/Segment" android:text="@string/theme_system" />
+            <RadioButton android:id="@+id/theme_light" style="@style/Segment" android:text="@string/theme_light" />
+            <RadioButton android:id="@+id/theme_dark" style="@style/Segment" android:text="@string/theme_dark" />
+        </RadioGroup>
+
+        <Space android:layout_width="0dp" android:layout_height="12dp" />
+        <LinearLayout android:id="@+id/folder_change" style="@style/Row" android:background="?android:attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:minHeight="64dp" >
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginVertical="8dp" android:layout_weight="1" android:orientation="vertical">
+                <TextView style="@style/Wrap.Strong" android:text="@string/folder" android:textSize="17sp" />
+                <TextView android:id="@+id/folder" style="@style/Hint" />
+                <TextView style="@style/Hint" android:layout_marginTop="4dp" android:text="@string/folder_hint" android:textSize="13sp" />
+            </LinearLayout>
+
+            <ImageView style="@style/Deco" android:src="@drawable/ic_chevron" android:tint="?attr/cgMuted" />
+        </LinearLayout>
+        <View style="@style/Divider" />
+
+        <TextView style="@style/Section" android:text="@string/zoom" />
+        <RadioGroup android:id="@+id/zoom" style="@style/Segments">
+            <RadioButton android:id="@+id/zoom_1" style="@style/Segment" android:text="1×" />
+            <RadioButton android:id="@+id/zoom_2" style="@style/Segment" android:text="2×" />
+            <RadioButton android:id="@+id/zoom_3" style="@style/Segment" android:text="3×" />
+        </RadioGroup>
+        <Space android:layout_width="0dp" android:layout_height="8dp" />
+        <Switch android:id="@+id/auto_shot" style="@style/SwitchRow" android:text="@string/auto_shot" />
+        <View style="@style/Divider" />
+        <Switch android:id="@+id/haptics" style="@style/SwitchRow" android:text="@string/haptics" />
+        <View style="@style/Divider" />
+
+        <TextView style="@style/Section" android:text="@string/updates" />
+        <Switch android:id="@+id/auto_check" style="@style/SwitchRow" android:text="@string/auto_check" />
+        <View style="@style/Divider" />
+        <Switch android:id="@+id/auto_install" style="@style/SwitchRow" android:text="@string/auto_install" />
+        <View style="@style/Divider" />
+        <LinearLayout android:id="@+id/check_now" style="@style/Row" android:background="?android:attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:minHeight="56dp" >
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginVertical="8dp" android:layout_weight="1" android:orientation="vertical">
+                <TextView style="@style/Wrap.Strong" android:text="@string/check_now" android:textSize="17sp" />
+
+            </LinearLayout>
+            <TextView android:id="@+id/version" style="@style/Wrap.Muted" />
+            <ImageView style="@style/Deco" android:src="@drawable/ic_chevron" android:tint="?attr/cgMuted" />
+        </LinearLayout>
+        <View style="@style/Divider" />
+        <LinearLayout android:id="@+id/grades" style="@style/Row" android:background="?android:attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:minHeight="56dp" >
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginVertical="8dp" android:layout_weight="1" android:orientation="vertical">
+                <TextView style="@style/Wrap.Strong" android:text="@string/grades" android:textSize="17sp" />
+
+            </LinearLayout>
+
+            <ImageView style="@style/Deco" android:src="@drawable/ic_chevron" android:tint="?attr/cgMuted" />
+        </LinearLayout>
+    </LinearLayout>
+    </ScrollView>
+</LinearLayout>

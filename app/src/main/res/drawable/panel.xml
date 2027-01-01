@@ -1,0 +1,1 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="?attr/cgPanel" /><corners android:topLeftRadius="?attr/cgPanelCorner" android:topRightRadius="?attr/cgPanelCorner" /></shape>

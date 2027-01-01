@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <LinearLayout android:id="@+id/header" style="@style/Header" android:background="?attr/cgHeader">
+        <ImageButton android:id="@+id/close" style="@style/Icon" android:contentDescription="@string/close" android:src="?attr/cgBack" />
+        <TextView style="@style/Title" android:layout_width="0dp" android:layout_marginStart="8dp" android:layout_weight="1" android:text="@string/gallery" />
+        <Spinner android:gravity="end" android:id="@+id/order" android:layout_width="wrap_content" android:layout_height="48dp" android:background="@drawable/spinner" android:contentDescription="@string/sort" android:popupBackground="@drawable/surface" />
+        <ImageButton android:id="@+id/import_images" style="@style/Icon" android:contentDescription="@string/import_images" android:src="@drawable/ic_import" />
+        <ImageButton android:id="@+id/delete_mode" style="@style/Icon" android:contentDescription="@string/delete_cards" android:src="@drawable/ic_trash" />
+    </LinearLayout>
+    <RadioGroup android:id="@+id/tabs" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginHorizontal="16dp" android:background="@drawable/surface" android:orientation="horizontal">
+        <RadioButton android:id="@+id/tab_open" style="@style/Segment" android:text="@string/tab_open" />
+        <RadioButton android:id="@+id/tab_done" style="@style/Segment" android:text="@string/tab_done" />
+    </RadioGroup>
+    <LinearLayout android:id="@+id/filters" style="@style/Row" android:layout_height="68dp" android:paddingHorizontal="12dp" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <ImageView android:id="@+id/meadow" android:layout_width="match_parent" android:layout_height="92dp" android:layout_gravity="bottom" android:importantForAccessibility="no" android:scaleType="fitXY" android:src="@drawable/meadow" />
+        <GridView android:id="@+id/cards" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:horizontalSpacing="12dp" android:listSelector="@android:color/transparent" android:numColumns="2" android:paddingHorizontal="16dp" android:paddingTop="4dp" android:paddingBottom="16dp" android:verticalSpacing="12dp" />
+        <TextView android:id="@+id/empty" style="@style/Hint" android:padding="24dp" android:textSize="16sp" />
+    </FrameLayout>
+</LinearLayout>
