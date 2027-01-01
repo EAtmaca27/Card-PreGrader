@@ -6,6 +6,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.net.Uri
+import android.provider.MediaStore
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -14,6 +16,7 @@ import android.widget.TextView
 import de.cardpregrader.measure.CARD_W_MM
 import de.cardpregrader.measure.Edge
 import de.cardpregrader.measure.Line
+import de.cardpregrader.measure.Measurement
 import de.cardpregrader.measure.Pt
 import de.cardpregrader.measure.Side
 import java.io.ByteArrayOutputStream
@@ -88,7 +91,7 @@ class MeasureFlowTest {
         val a = rule.activity
         shot(a, "kamera")
         val photo = PhotoSource.decode(jpeg(card()), 0)
-        ui { a.beginMeasure(photo) }
+        ui { a.beginMeasure(photo, Measurement(guide), null) }
         val m = a.measurement!!
         while (!m.done) {
             val s = m.current!!
@@ -119,7 +122,7 @@ class MeasureFlowTest {
     @Test fun dragMovesOnlyTouchedEndAndTapSaves() {
         val a = rule.activity
         val photo = PhotoSource.decode(jpeg(card()), 0)
-        ui { a.beginMeasure(photo) }
+        ui { a.beginMeasure(photo, Measurement(guide), null) }
         shot(a, "start")
         val v = a.findViewById<View>(R.id.measure)
         val m = a.measurement!!
@@ -137,14 +140,59 @@ class MeasureFlowTest {
         assertEquals(1, m.index)
     }
 
+    private fun waitFor(what: String, cond: () -> Boolean) {
+        val end = SystemClock.uptimeMillis() + 90_000
+        var ok = false
+        while (!ok && SystemClock.uptimeMillis() < end) {
+            SystemClock.sleep(200)
+            ui { ok = cond() }
+        }
+        assertTrue(what, ok)
+    }
+
+    @Test fun importedImageIsSavedAndCanBeContinued() {
+        val a = rule.activity
+        val small = Bitmap.createScaledBitmap(card(), 900, 1200, true)
+        val file = File(a.cacheDir, "import.png").apply { outputStream().use { small.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        ui { a.importImage(Uri.fromFile(file)) }
+        waitFor("Import") { a.session != null }
+        val id = a.session!!.created
+        repeat(3) { key(a, KeyEvent.KEYCODE_VOLUME_UP) }
+        val third = a.measurement!!.line(Measurement.STEPS[2])
+        shot(a, "import")
+        ui { a.findViewById<View>(R.id.new_card).performClick() }
+        assertEquals(null, a.measurement)
+
+        ui { a.findViewById<View>(R.id.sessions).performClick() }
+        shot(a, "messungen")
+        val list = a.findViewById<android.widget.ListView>(R.id.sessions_list)
+        ui { list.performItemClick(list.getChildAt(0), 0, 0) }
+        waitFor("Fortsetzen") { a.measurement != null }
+        assertEquals(id, a.session!!.created)
+        assertEquals(3, a.measurement!!.index)
+        assertEquals(third, a.measurement!!.line(Measurement.STEPS[2]))
+
+        fun resultIsComplete() = a.contentResolver.query(
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI, arrayOf(MediaStore.Images.Media._ID),
+            "${MediaStore.Images.Media.DISPLAY_NAME} LIKE ?", arrayOf("Karte-$id-Ergebnis%"), null,
+        )!!.use { c ->
+            c.count == 1 && c.moveToFirst() && a.contentResolver
+                .openInputStream(android.content.ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, c.getLong(0)))!!
+                .use { android.graphics.BitmapFactory.decodeStream(it)?.width == 1500 }
+        }
+        repeat(5) { key(a, KeyEvent.KEYCODE_VOLUME_UP) }
+        waitFor("Ergebnisbild") { resultIsComplete() }
+        a.session!!.delete()
+    }
+
     @Test fun rotatedPhotoIsShownUpright() {
-        val upright = card()
+        val upright = Bitmap.createScaledBitmap(card(), w / 4, h / 4, true)
         // Sensorbild: gegenüber aufrecht um 90 Grad gegen den Uhrzeigersinn gedreht.
-        val raw = Bitmap.createBitmap(upright, 0, 0, w, h, Matrix().apply { postRotate(-90f) }, true)
+        val raw = Bitmap.createBitmap(upright, 0, 0, w / 4, h / 4, Matrix().apply { postRotate(-90f) }, true)
         val src = PhotoSource.decode(jpeg(raw), 90)
-        assertEquals(w to h, src.width to src.height)
+        assertEquals(w / 4 to h / 4, src.width to src.height)
         val out = Bitmap.createBitmap(w / 4, h / 4, Bitmap.Config.ARGB_8888)
-        src.draw(Canvas(out), Matrix().apply { setScale(0.25f, 0.25f) })
+        src.draw(Canvas(out), Matrix())
         // Rechter Rand ist breiter als der linke: 3,2 mm vom Rand ist links schon Bild, rechts noch gelb.
         val y = h / 8
         val left = out.getPixel(((x0 + 3.2 * scale) / 4).toInt(), y)

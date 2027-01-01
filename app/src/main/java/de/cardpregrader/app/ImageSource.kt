@@ -41,11 +41,13 @@ class PhotoSource private constructor(
     private val tiles: List<Pair<RectF, Bitmap>>,
 ) : ImageSource {
 
+    // Die Variante ohne EdgeType gibt es erst ab Android 11.
+    @Suppress("DEPRECATION")
     override fun draw(canvas: Canvas, toView: Matrix) {
         canvas.save()
         canvas.concat(toView)
         canvas.concat(upright)
-        for ((r, b) in tiles) if (!canvas.quickReject(r)) canvas.drawBitmap(b, null, r, filter)
+        for ((r, b) in tiles) if (!canvas.quickReject(r, Canvas.EdgeType.BW)) canvas.drawBitmap(b, null, r, filter)
         canvas.restore()
     }
 
