@@ -1,11 +1,35 @@
 <resources>
-    <color name="background">#F4F6F8</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="text">#14181C</color>
-    <color name="muted">#55616C</color>
-    <color name="accent">#00688B</color>
-    <color name="on_accent">#FFFFFF</color>
-    <color name="good">#1E7B3E</color>
-    <color name="warn">#945A00</color>
     <color name="icon_background">#101418</color>
+    <!-- Wasserwaage und Hinweise auf dem immer dunklen Kamerabereich -->
+    <color name="stage_good">#5BE38A</color>
+    <color name="stage_warn">#FFC24B</color>
+
+    <color name="a_background">#FFFFFF</color>
+    <color name="a_surface">#FFFFFF</color>
+    <color name="a_text">#101820</color>
+    <color name="a_muted">#52606D</color>
+    <color name="a_line">#D5DDE4</color>
+    <color name="a_primary">#14202B</color>
+    <color name="a_on_primary">#FFFFFF</color>
+    <color name="a_warn">#945A00</color>
+    <color name="a_hero">#14202B</color>
+
+    <color name="b_background">#E8EBFF</color>
+    <color name="b_surface">#FFFFFF</color>
+    <color name="b_text">#191B3A</color>
+    <color name="b_muted">#565A7C</color>
+    <color name="b_line">#D5D9F2</color>
+    <color name="b_accent">#2F4BE0</color>
+    <color name="b_on_accent">#FFFFFF</color>
+    <color name="b_secondary">#E8EBFF</color>
+    <color name="b_warn">#945A00</color>
+
+    <color name="c_background">#E3E8E1</color>
+    <color name="c_surface">#F3F6F1</color>
+    <color name="c_text">#17201B</color>
+    <color name="c_muted">#526058</color>
+    <color name="c_line">#C3CCC3</color>
+    <color name="c_primary">#17201B</color>
+    <color name="c_on_primary">#FFFFFF</color>
+    <color name="c_warn">#7E4D00</color>
 </resources>

@@ -36,6 +36,35 @@ class CardTest {
         assertNull(CardState().with(Face.BACK, measured(3.0, 3.0, 3.0, 3.0)).grade())
     }
 
+    @Test fun elementIsStoredAndUnknownOnesAreIgnored() {
+        val s = CardState(element = Element.PLANT)
+        assertEquals(s, CardState.decode(s.encode()))
+        assertNull(CardState.decode("element=stein").element)
+        assertNull(CardState.decode("").element)
+    }
+
+    @Test fun restartKeepsLines() {
+        val f = measured(3.0, 3.0, 3.0, 3.0)
+        val m = f.restarted().measurement()
+        assertEquals(0, m.index)
+        for (s in Measurement.STEPS) assertEquals(f.measurement().line(s), m.line(s))
+    }
+
+    @Test fun nudgeWidensTheBorder() {
+        val g = guideRect(3000.0, 4000.0)
+        for (side in Side.entries) {
+            val m = Measurement(g)
+            while (m.current != Step(side, Edge.INNER)) m.save()
+            val before = m.gap(side)!!.mm
+            m.nudge(0.05)
+            assertEquals(before + 0.05, m.gap(side)!!.mm, 0.002)
+            m.undo()
+            m.nudge(0.05)
+            m.save()
+            assertEquals(before + 0.1, m.gap(side)!!.mm, 0.005)
+        }
+    }
+
     @Test fun psaLimits() {
         assertEquals(10, Psa.grade(55.04, 75.0))
         assertEquals(9, Psa.grade(55.1, 75.0))

@@ -5,6 +5,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PointF
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.MotionEvent
@@ -18,6 +20,7 @@ import de.cardpregrader.measure.Line
 import de.cardpregrader.measure.Measurement
 import de.cardpregrader.measure.Pt
 import de.cardpregrader.measure.Side
+import de.cardpregrader.measure.Step
 import kotlin.math.atan2
 import kotlin.math.hypot
 
@@ -28,7 +31,9 @@ internal fun linePaint(context: Context, color: Int, width: Float) = Paint(Paint
 }
 
 /**
- * Zwei Lupen auf dieselbe Kante. Die Linie steht fest in der Mitte, das Bild wird darunter verschoben;
+ * Messbild in zwei Bauarten. Mit [Loupe] liegt die Karte ganz im Bild und eine Lupe zeigt ein Linienende groß:
+ * Ziehen in einer Bildhälfte verschiebt fein deren Linienende, Ziehen am Griff grob die ganze Linie.
+ * Ohne [Loupe]: zwei Ausschnitte auf dieselbe Kante. Die Linie steht fest in der Mitte, das Bild wird darunter verschoben;
  * so verdeckt der Finger nie die Kante. Die beiden Lupenmitten bestimmen Lage und Neigung der Linie.
  */
 class MeasureView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
@@ -36,6 +41,17 @@ class MeasureView(context: Context, attrs: AttributeSet?) : View(context, attrs)
     var measurement: Measurement? = null
     var onChanged: () -> Unit = {}
     var onTap: () -> Unit = {}
+
+    private val loupe = Designs.byKey(Prefs(context).design).loupe
+    private val handle = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val arrow = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val label = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = context.designFont(R.attr.cgFontHead) }
+    private val stage = context.designColor(R.attr.cgStage)
+    private val path = Path()
+
+    /** Linienende in der Lupe: 0 oben oder links, 1 unten oder rechts. */
+    private var end = 0
+    private var onHandle = false
 
     /** Bildschirmpixel je Bildpixel. */
     private var zoom = 0f
@@ -64,7 +80,117 @@ class MeasureView(context: Context, attrs: AttributeSet?) : View(context, attrs)
         this.source = source
         this.measurement = measurement
         zoom = 0f
+        end = 0
         invalidate()
+    }
+
+    /** Ganzes Bild eingepasst. */
+    private fun fitted(src: ImageSource) = Matrix().apply {
+        val s = minOf(width.toFloat() / src.width, height.toFloat() / src.height)
+        setScale(s, s)
+        postTranslate((width - src.width * s) / 2, (height - src.height * s) / 2)
+    }
+
+    /** Griff am unteren oder rechten Rand auf der Linie, neben der Karte. */
+    private fun handleAt(line: Line, toView: Matrix): PointF {
+        val p = line.on(toView)
+        val m = 22 * dp
+        return if (side().vertical) {
+            val y = height - m
+            PointF((p[0] + (p[2] - p[0]) * (y - p[1]) / (p[3] - p[1])).coerceIn(m, width - m), y)
+        } else {
+            val x = width - m
+            PointF(x, (p[1] + (p[3] - p[1]) * (x - p[0]) / (p[2] - p[0])).coerceIn(m, height - m))
+        }
+    }
+
+    private fun Line.on(m: Matrix) = floatArrayOf(a.x.toFloat(), a.y.toFloat(), b.x.toFloat(), b.y.toFloat()).also(m::mapPoints)
+
+    private fun drawHandle(canvas: Canvas, x: Float, y: Float, edge: Edge) {
+        handle.color = (if (edge == Edge.OUTER) outer else inner).color
+        canvas.drawCircle(x, y, 14 * dp, handle)
+        canvas.save()
+        canvas.translate(x, y)
+        if (!side().vertical) canvas.rotate(90f)
+        arrow.color = stage
+        arrow.strokeWidth = 2 * dp
+        for (s in listOf(-1f, 1f)) {
+            path.rewind()
+            path.moveTo(s * 3.5f * dp, -5 * dp)
+            path.lineTo(s * 8 * dp, 0f)
+            path.lineTo(s * 3.5f * dp, 5 * dp)
+            canvas.drawPath(path, arrow)
+        }
+        canvas.restore()
+    }
+
+    private fun drawWithLoupe(canvas: Canvas, src: ImageSource, m: Measurement, step: Step, line: Line) {
+        val toView = fitted(src)
+        src.draw(canvas, toView)
+        val paint = if (step.edge == Edge.OUTER) outer else inner
+        val outerLine = if (step.edge == Edge.INNER) m.line(step.copy(edge = Edge.OUTER)) else null
+        outerLine?.let { drawExtended(canvas, it, toView, outer) }
+        drawExtended(canvas, line, toView, paint)
+        val p = line.on(toView)
+        handle.color = paint.color
+        canvas.drawCircle(p[2 * end], p[2 * end + 1], 5 * dp, handle)
+        handleAt(line, toView).let { drawHandle(canvas, it.x, it.y, step.edge) }
+
+        val r = 74 * dp
+        val cx = width / 2f
+        val cy = height / 2f
+        val at = if (end == 0) line.a else line.b
+        val near = Matrix().apply {
+            setTranslate(-at.x.toFloat(), -at.y.toFloat())
+            postScale(zoom, zoom)
+            postTranslate(cx, cy)
+        }
+        val corner = if (loupe == Loupe.CIRCLE) r else 24 * dp
+        path.rewind()
+        path.addRoundRect(cx - r, cy - r, cx + r, cy + r, corner, corner, Path.Direction.CW)
+        canvas.save()
+        canvas.clipPath(path)
+        canvas.drawColor(stage)
+        src.draw(canvas, near)
+        outerLine?.let { drawExtended(canvas, it, near, outer) }
+        drawExtended(canvas, line, near, paint)
+        canvas.restore()
+        arrow.color = Color.WHITE
+        arrow.strokeWidth = (if (loupe == Loupe.CIRCLE) 1.5f else 4f) * dp
+        canvas.drawPath(path, arrow)
+    }
+
+    /** Doppelpfeil zwischen äußerem und innerem Rand mit dem Abstand. */
+    private fun drawGap(canvas: Canvas, src: ImageSource, m: Measurement, step: Step, line: Line, toView: Matrix, r: RectF) {
+        val gap = m.gap(step.side) ?: return
+        val o = m.line(step.copy(edge = Edge.OUTER))?.on(toView) ?: return
+        val i = line.on(toView)
+        // Schnitt beider Linien mit der Mitte des Ausschnitts.
+        fun cut(p: FloatArray) = if (step.side.vertical) p[0] + (p[2] - p[0]) * (r.centerY() - p[1]) / (p[3] - p[1])
+        else p[1] + (p[3] - p[1]) * (r.centerX() - p[0]) / (p[2] - p[0])
+        val a = minOf(cut(o), cut(i))
+        val b = maxOf(cut(o), cut(i))
+        arrow.color = stage
+        arrow.strokeWidth = 1.5f * dp
+        canvas.save()
+        if (!step.side.vertical) { canvas.translate(r.centerX(), 0f); canvas.rotate(90f) } else canvas.translate(0f, r.centerY())
+        if (b - a > 16 * dp) {
+            path.rewind()
+            path.moveTo(a, 0f); path.lineTo(b, 0f)
+            path.moveTo(a + 6 * dp, -6 * dp); path.lineTo(a, 0f); path.lineTo(a + 6 * dp, 6 * dp)
+            path.moveTo(b - 6 * dp, -6 * dp); path.lineTo(b, 0f); path.lineTo(b - 6 * dp, 6 * dp)
+            canvas.drawPath(path, arrow)
+        }
+        canvas.restore()
+        val text = context.mmText(gap, src.width, src.height)
+        label.textSize = 22 * dp
+        val w = label.measureText(text) / 2 + 10 * dp
+        val x = if (step.side.vertical) ((a + b) / 2).coerceIn(r.left + w, r.right - w) else r.centerX()
+        val y = if (step.side.vertical) r.centerY() - 30 * dp else a - 26 * dp
+        label.color = Color.WHITE
+        canvas.drawRoundRect(x - w, y - 17 * dp, x + w, y + 17 * dp, 8 * dp, 8 * dp, label)
+        label.color = stage
+        canvas.drawText(text, x, y + 8 * dp, label)
     }
 
     /** Startwert: die kurze Bildschirmseite zeigt etwa 20 mm. */
@@ -95,13 +221,14 @@ class MeasureView(context: Context, attrs: AttributeSet?) : View(context, attrs)
         }
         if (zoom == 0f) zoom = baseZoom()
         val line = m.line(step) ?: return
+        if (loupe != Loupe.NONE) return drawWithLoupe(canvas, src, m, step, line)
         val angle = Math.toDegrees(atan2(line.b.y - line.a.y, line.b.x - line.a.x)).toFloat()
         canvas.drawPaint(divider)
         panes().forEachIndexed { i, r ->
             val p = if (i == 0) line.a else line.b
             canvas.save()
             canvas.clipRect(r)
-            canvas.drawColor(Color.BLACK)
+            canvas.drawColor(stage)
             val toView = Matrix().apply {
                 setTranslate(-p.x.toFloat(), -p.y.toFloat())
                 postScale(zoom, zoom)
@@ -112,11 +239,15 @@ class MeasureView(context: Context, attrs: AttributeSet?) : View(context, attrs)
             if (step.edge == Edge.INNER) {
                 m.line(step.copy(edge = Edge.OUTER))?.let { drawExtended(canvas, it, toView, outer) }
             }
+            canvas.save()
             canvas.translate(r.centerX(), r.centerY())
             canvas.rotate(angle)
             val l = r.width() + r.height()
             canvas.drawLine(-l, 0f, l, 0f, halo)
             canvas.drawLine(-l, 0f, l, 0f, if (step.edge == Edge.OUTER) outer else inner)
+            canvas.restore()
+            if (i == 0 && step.edge == Edge.INNER) drawGap(canvas, src, m, step, line, toView, r)
+            if (step.side.vertical) drawHandle(canvas, r.centerX(), r.bottom - 22 * dp, step.edge) else drawHandle(canvas, r.right - 22 * dp, r.centerY(), step.edge)
             canvas.restore()
         }
     }
@@ -142,6 +273,13 @@ class MeasureView(context: Context, attrs: AttributeSet?) : View(context, attrs)
                 lastY = e.y
                 travelled = 0f
                 multi = false
+                if (loupe != Loupe.NONE) {
+                    pane = if (if (step.side.vertical) e.y < height / 2f else e.x < width / 2f) 0 else 1
+                    val h = m.line(step)?.let { handleAt(it, fitted(src)) }
+                    onHandle = h != null && hypot(e.x - h.x, e.y - h.y) < 30 * dp
+                    if (!onHandle) end = pane
+                    invalidate()
+                }
             }
             MotionEvent.ACTION_POINTER_DOWN -> multi = true
             MotionEvent.ACTION_MOVE -> if (!multi && pane >= 0) {
@@ -154,11 +292,20 @@ class MeasureView(context: Context, attrs: AttributeSet?) : View(context, attrs)
                 // Kleines Zittern beim Antippen verschiebt nichts.
                 if (before <= slop) return true
                 val l = m.line(step) ?: return true
+                // Im Ausschnitt wandert das Bild unter der festen Linie, sonst folgt die Linie dem Finger.
+                val scale = when {
+                    loupe == Loupe.NONE -> -zoom
+                    onHandle -> minOf(width.toFloat() / src.width, height.toFloat() / src.height)
+                    else -> zoom
+                }
+                // In der Lupe zählt nur die Richtung quer zur Linie, sonst wanderte der Punkt an ihr entlang.
+                val mx = if (loupe == Loupe.NONE || step.side.vertical) dx else 0f
+                val my = if (loupe == Loupe.NONE || !step.side.vertical) dy else 0f
                 fun moved(p: Pt) = Pt(
-                    (p.x - dx / zoom).coerceIn(0.0, src.width.toDouble()),
-                    (p.y - dy / zoom).coerceIn(0.0, src.height.toDouble()),
+                    (p.x + mx / scale).coerceIn(0.0, src.width.toDouble()),
+                    (p.y + my / scale).coerceIn(0.0, src.height.toDouble()),
                 )
-                val n = if (pane == 0) l.copy(a = moved(l.a)) else l.copy(b = moved(l.b))
+                val n = if (loupe != Loupe.NONE && onHandle) Line(moved(l.a), moved(l.b)) else if (pane == 0) l.copy(a = moved(l.a)) else l.copy(b = moved(l.b))
                 // Die Punkte dürfen nicht zusammenfallen, sonst ist die Neigung unbestimmt.
                 if (hypot(n.b.x - n.a.x, n.b.y - n.a.y) > 0.1 * src.width) {
                     m.setCurrent(n)

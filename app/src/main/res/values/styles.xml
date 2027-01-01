@@ -3,27 +3,118 @@
 
     <style name="BaseDesign" parent="AppTheme">
         <item name="android:windowBackground">?attr/cgBackground</item>
+        <item name="android:colorBackgroundFloating">?attr/cgSurface</item>
         <item name="android:colorAccent">?attr/cgAccent</item>
         <item name="android:textColorPrimary">?attr/cgText</item>
         <item name="android:textColorSecondary">?attr/cgMuted</item>
+        <item name="android:fontFamily">?attr/cgFont</item>
+        <item name="android:dialogCornerRadius">?attr/cgCorner</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">@bool/light_bars</item>
+        <item name="android:windowLightStatusBar">?attr/cgHeaderLight</item>
         <item name="android:windowLightNavigationBar">@bool/light_bars</item>
     </style>
 
-    <style name="Design.Standard" parent="BaseDesign">
-        <item name="cgBackground">@color/background</item>
-        <item name="cgSurface">@color/surface</item>
-        <item name="cgText">@color/text</item>
-        <item name="cgMuted">@color/muted</item>
-        <item name="cgAccent">@color/accent</item>
-        <item name="cgOnAccent">@color/on_accent</item>
-        <item name="cgGood">@color/good</item>
-        <item name="cgWarn">@color/warn</item>
-        <item name="cgOuter">#35D6FF</item>
-        <item name="cgInner">#FF5CC8</item>
+    <!-- A „Messgerät“ -->
+    <style name="Design.Meter" parent="BaseDesign">
+        <item name="cgBackground">@color/a_background</item>
+        <item name="cgSurface">@color/a_surface</item>
+        <item name="cgText">@color/a_text</item>
+        <item name="cgMuted">@color/a_muted</item>
+        <item name="cgLine">@color/a_line</item>
+        <item name="cgAccent">@color/a_primary</item>
+        <item name="cgOnAccent">@color/a_on_primary</item>
+        <item name="cgWarn">@color/a_warn</item>
+        <item name="cgHeader">@color/a_background</item>
+        <item name="cgOnHeader">@color/a_text</item>
+        <item name="cgHeaderLight">@bool/light_bars</item>
+        <item name="cgStage">#14202B</item>
+        <item name="cgStageMuted">#C3CED7</item>
+        <item name="cgPanel">@color/a_background</item>
+        <item name="cgPanelCorner">0dp</item>
+        <item name="cgOuter">#00D5F5</item>
+        <item name="cgInner">#FF3DA5</item>
+        <item name="cgPrimary">@color/a_primary</item>
+        <item name="cgPrimaryEdge">@color/a_primary</item>
+        <item name="cgOnPrimary">@color/a_on_primary</item>
+        <item name="cgSecondary">@color/a_background</item>
+        <item name="cgSecondaryLine">@color/a_primary</item>
+        <item name="cgEdge">0dp</item>
+        <item name="cgButtonHeight">56dp</item>
+        <item name="cgButtonCorner">12dp</item>
         <item name="cgCorner">12dp</item>
+        <item name="cgFont">@font/plex_400</item>
+        <item name="cgFontStrong">@font/plex_500</item>
+        <item name="cgFontHead">@font/plex_600</item>
+        <item name="cgBack">@drawable/ic_back</item>
+    </style>
+
+    <!-- B „Farbkacheln“ mit Elementen -->
+    <style name="Design.Tiles" parent="BaseDesign">
+        <item name="cgBackground">@color/b_background</item>
+        <item name="cgSurface">@color/b_surface</item>
+        <item name="cgText">@color/b_text</item>
+        <item name="cgMuted">@color/b_muted</item>
+        <item name="cgLine">@color/b_line</item>
+        <item name="cgAccent">@color/b_accent</item>
+        <item name="cgOnAccent">@color/b_on_accent</item>
+        <item name="cgWarn">@color/b_warn</item>
+        <item name="cgHeader">@color/b_background</item>
+        <item name="cgOnHeader">@color/b_text</item>
+        <item name="cgHeaderLight">@bool/light_bars</item>
+        <item name="cgStage">#15172E</item>
+        <item name="cgStageMuted">#B4B8DC</item>
+        <item name="cgPanel">@color/b_surface</item>
+        <item name="cgPanelCorner">28dp</item>
+        <item name="cgOuter">#00D5FF</item>
+        <item name="cgInner">#FF2BD6</item>
+        <item name="cgPrimary">#2F4BE0</item>
+        <item name="cgPrimaryEdge">#2036B0</item>
+        <item name="cgOnPrimary">#FFFFFF</item>
+        <item name="cgSecondary">@color/b_secondary</item>
+        <item name="cgSecondaryLine">@android:color/transparent</item>
+        <item name="cgEdge">4dp</item>
+        <item name="cgButtonHeight">64dp</item>
+        <item name="cgButtonCorner">24dp</item>
+        <item name="cgCorner">24dp</item>
+        <item name="cgFont">@font/figtree_500</item>
+        <item name="cgFontStrong">@font/figtree_700</item>
+        <item name="cgFontHead">@font/gabarito_600</item>
+        <item name="cgBack">@drawable/ic_back_bold</item>
+    </style>
+
+    <!-- C „Modern klassisch“ -->
+    <style name="Design.Classic" parent="BaseDesign">
+        <item name="cgBackground">@color/c_background</item>
+        <item name="cgSurface">@color/c_surface</item>
+        <item name="cgText">@color/c_text</item>
+        <item name="cgMuted">@color/c_muted</item>
+        <item name="cgLine">@color/c_line</item>
+        <item name="cgAccent">@color/c_primary</item>
+        <item name="cgOnAccent">@color/c_on_primary</item>
+        <item name="cgWarn">@color/c_warn</item>
+        <item name="cgHeader">#2B332F</item>
+        <item name="cgOnHeader">#FFFFFF</item>
+        <item name="cgHeaderLight">false</item>
+        <item name="cgStage">#2B332F</item>
+        <item name="cgStageMuted">#C3CCC3</item>
+        <item name="cgPanel">@color/c_background</item>
+        <item name="cgPanelCorner">0dp</item>
+        <item name="cgOuter">#00C8E8</item>
+        <item name="cgInner">#FF3DA5</item>
+        <item name="cgPrimary">@color/c_primary</item>
+        <item name="cgPrimaryEdge">@color/c_primary</item>
+        <item name="cgOnPrimary">@color/c_on_primary</item>
+        <item name="cgSecondary">@android:color/transparent</item>
+        <item name="cgSecondaryLine">@color/c_primary</item>
+        <item name="cgEdge">0dp</item>
+        <item name="cgButtonHeight">56dp</item>
+        <item name="cgButtonCorner">8dp</item>
+        <item name="cgCorner">8dp</item>
+        <item name="cgFont">@font/instrument_400</item>
+        <item name="cgFontStrong">@font/instrument_500</item>
+        <item name="cgFontHead">@font/instrument_600</item>
+        <item name="cgBack">@drawable/ic_back</item>
     </style>
 
     <style name="Row">
@@ -31,68 +122,130 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:orientation">horizontal</item>
-        <item name="android:paddingStart">12dp</item>
-        <item name="android:paddingEnd">12dp</item>
-        <item name="android:paddingBottom">4dp</item>
     </style>
-    <style name="Hint">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">16dp</item>
-        <item name="android:paddingBottom">6dp</item>
-        <item name="android:textColor">?attr/cgMuted</item>
-        <item name="android:textSize">14sp</item>
-    </style>
-    <style name="Title">
-        <item name="android:textColor">?attr/cgText</item>
-        <item name="android:textSize">22sp</item>
-        <item name="android:textStyle">bold</item>
-    </style>
-    <style name="Section">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">24dp</item>
-        <item name="android:layout_marginBottom">4dp</item>
-        <item name="android:textColor">?attr/cgAccent</item>
-        <item name="android:textSize">14sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:accessibilityHeading">true</item>
+    <style name="Header" parent="Row">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
     </style>
     <style name="Body">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textColor">?attr/cgText</item>
         <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">?attr/cgFont</item>
+        <item name="android:fontFeatureSettings">tnum</item>
     </style>
+    <style name="Wrap" parent="Body">
+        <item name="android:layout_width">wrap_content</item>
+    </style>
+    <style name="Wrap.Muted">
+        <item name="android:textColor">?attr/cgMuted</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="Wrap.Strong">
+        <item name="android:fontFamily">?attr/cgFontStrong</item>
+    </style>
+    <style name="Wrap.Head">
+        <item name="android:fontFamily">?attr/cgFontHead</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+    <style name="Title" parent="Wrap.Head">
+        <item name="android:textColor">?attr/cgOnHeader</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+    <style name="Hint" parent="Body">
+        <item name="android:textColor">?attr/cgMuted</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="Section" parent="Body">
+        <item name="android:layout_marginTop">24dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:fontFamily">?attr/cgFontHead</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+    <style name="Divider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:background">?attr/cgLine</item>
+    </style>
+    <style name="Icon">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
+        <item name="android:scaleType">center</item>
+        <item name="android:tint">?attr/cgOnHeader</item>
+    </style>
+    <style name="Icon.Stage">
+        <item name="android:tint">@android:color/white</item>
+    </style>
+    <style name="Deco">
+        <item name="android:layout_width">24dp</item>
+        <item name="android:layout_height">24dp</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
     <style name="Button" parent="android:Widget.Material.Button">
         <item name="android:background">@drawable/button</item>
-        <item name="android:textColor">?attr/cgText</item>
+        <item name="android:textColor">@color/button_text</item>
         <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">?attr/cgFontHead</item>
         <item name="android:stateListAnimator">@null</item>
-        <item name="android:textSize">15sp</item>
+        <item name="android:textSize">16sp</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:minWidth">48dp</item>
-        <item name="android:paddingStart">14dp</item>
-        <item name="android:paddingEnd">14dp</item>
-        <item name="android:layout_margin">3dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
     </style>
     <style name="Button.Primary">
         <item name="android:background">@drawable/button_primary</item>
-        <item name="android:textColor">?attr/cgOnAccent</item>
+        <item name="android:textColor">@color/button_primary_text</item>
+        <item name="android:textSize">18sp</item>
     </style>
-    <style name="Small" parent="Button">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">48dp</item>
-        <item name="android:textSize">13sp</item>
+    <style name="Button.Link">
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+        <item name="android:textColor">?attr/cgAccent</item>
     </style>
     <style name="Wide" parent="Button">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_height">?attr/cgButtonHeight</item>
         <item name="android:layout_weight">1</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
     </style>
     <style name="Wide.Primary">
         <item name="android:background">@drawable/button_primary</item>
-        <item name="android:textColor">?attr/cgOnAccent</item>
+        <item name="android:textColor">@color/button_primary_text</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+    <!-- Umschalter mit zwei oder drei Feldern -->
+    <style name="Segment">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:button">@null</item>
+        <item name="android:background">@drawable/segment</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/segment_text</item>
+        <item name="android:fontFamily">?attr/cgFontStrong</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="Segments">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:background">@drawable/segments</item>
+        <item name="android:padding">1dp</item>
+    </style>
+    <style name="Tab" parent="Segment">
+        <item name="android:background">@drawable/tab</item>
+        <item name="android:textColor">@color/tab_text</item>
+    </style>
+    <style name="SwitchRow" parent="Body">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:fontFamily">?attr/cgFontStrong</item>
     </style>
 </resources>

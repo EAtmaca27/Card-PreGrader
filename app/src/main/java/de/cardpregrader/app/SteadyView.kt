@@ -12,11 +12,11 @@ import kotlin.math.hypot
 class SteadyView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private val sensor = TiltSensor(context, ::invalidate)
     private val dp = resources.displayMetrics.density
-    private val good = context.designColor(R.attr.cgGood)
-    private val warn = context.designColor(R.attr.cgWarn)
+    private val good = context.getColor(R.color.stage_good)
+    private val warn = context.getColor(R.color.stage_warn)
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.5f * dp; color = Color.GRAY }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 15 * dp }
+    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 15 * dp; typeface = context.designFont(R.attr.cgFont) }
 
     override fun onVisibilityAggregated(isVisible: Boolean) {
         super.onVisibilityAggregated(isVisible)

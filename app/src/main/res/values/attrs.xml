@@ -4,11 +4,36 @@
     <attr name="cgSurface" format="color" />
     <attr name="cgText" format="color" />
     <attr name="cgMuted" format="color" />
+    <attr name="cgLine" format="color" />
     <attr name="cgAccent" format="color" />
     <attr name="cgOnAccent" format="color" />
-    <attr name="cgGood" format="color" />
     <attr name="cgWarn" format="color" />
+    <!-- Kopfzeile von Menü, Galerie und Einstellungen -->
+    <attr name="cgHeader" format="color" />
+    <attr name="cgOnHeader" format="color" />
+    <attr name="cgHeaderLight" format="boolean" />
+    <!-- Umgebung des Kamerabildes, in jedem Modus dunkel, damit sie die Kanten nicht überstrahlt -->
+    <attr name="cgStage" format="color" />
+    <attr name="cgStageMuted" format="color" />
+    <!-- Bedienfläche unter dem Kamerabild -->
+    <attr name="cgPanel" format="color" />
+    <attr name="cgPanelCorner" format="dimension" />
+    <!-- Messlinien; diese Farben kommen sonst nirgends vor -->
     <attr name="cgOuter" format="color" />
     <attr name="cgInner" format="color" />
+    <!-- Knöpfe; cgEdge ist die Höhe der dunkleren Unterkante -->
+    <attr name="cgPrimary" format="color" />
+    <attr name="cgPrimaryEdge" format="color" />
+    <attr name="cgOnPrimary" format="color" />
+    <attr name="cgSecondary" format="color" />
+    <attr name="cgSecondaryLine" format="color" />
+    <attr name="cgEdge" format="dimension" />
+    <attr name="cgButtonHeight" format="dimension" />
+    <attr name="cgButtonCorner" format="dimension" />
     <attr name="cgCorner" format="dimension" />
+    <!-- Schriften: Fließtext, betont, Überschriften und Knöpfe -->
+    <attr name="cgFont" format="reference" />
+    <attr name="cgFontStrong" format="reference" />
+    <attr name="cgFontHead" format="reference" />
+    <attr name="cgBack" format="reference" />
 </resources>

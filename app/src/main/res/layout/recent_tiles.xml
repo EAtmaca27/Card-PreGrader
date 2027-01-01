@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/recent_tile" android:layout_width="292dp" android:layout_height="wrap_content" android:layout_marginEnd="12dp">
+<LinearLayout android:id="@+id/tile_frame" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/hero_tile" android:padding="4dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/surface" android:orientation="vertical" android:padding="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="146dp">
+        <ImageView android:id="@+id/thumb" android:layout_width="104dp" android:layout_height="146dp" android:background="@drawable/thumb" android:clipToOutline="true" android:importantForAccessibility="no" android:scaleType="centerCrop" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="16dp" android:layout_weight="1" android:orientation="vertical">
+            <LinearLayout style="@style/Row" android:minHeight="24dp">
+                <TextView android:id="@+id/name" style="@style/Wrap.Head" android:layout_width="0dp" android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:textSize="16sp" />
+                <ImageView android:id="@+id/element" android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/circle" android:padding="4dp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="8dp" android:layout_weight="1" android:background="@drawable/grade_tile" android:gravity="center" android:orientation="vertical">
+                <TextView style="@style/Wrap.Strong" android:text="@string/max_psa" android:textColor="#191B3A" android:textSize="15dp" />
+                <TextView android:id="@+id/badge" style="@style/Wrap.Head" android:fontFamily="@font/gabarito_700" android:includeFontPadding="false" android:textColor="#191B3A" android:textSize="60dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout style="@style/Row" android:layout_marginTop="12dp" android:minHeight="40dp">
+        <TextView style="@style/Wrap.Muted" android:layout_width="0dp" android:layout_weight="1" android:text="@string/horizontal" />
+        <TextView android:id="@+id/lr" style="@style/Wrap.Strong" android:textSize="20sp" />
+    </LinearLayout>
+    <View style="@style/Divider" />
+    <LinearLayout style="@style/Row" android:minHeight="40dp">
+        <TextView style="@style/Wrap.Muted" android:layout_width="0dp" android:layout_weight="1" android:text="@string/vertical" />
+        <TextView android:id="@+id/tb" style="@style/Wrap.Strong" android:textSize="20sp" />
+    </LinearLayout>
+    <TextView style="@style/Wrap.Muted" android:text="@string/front_centering" android:textSize="13sp" />
+</LinearLayout>
+</LinearLayout>
+</FrameLayout>

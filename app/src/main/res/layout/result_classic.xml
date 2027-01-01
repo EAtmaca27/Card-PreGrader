@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/result_scroll" android:layout_width="match_parent" android:layout_height="match_parent" android:background="?attr/cgPanel" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <LinearLayout android:id="@+id/result_header" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="?attr/cgStage" android:orientation="vertical">
+            <LinearLayout style="@style/Header">
+                <ImageButton android:id="@+id/result_close" style="@style/Icon.Stage" android:contentDescription="@string/close" android:src="?attr/cgBack" />
+                <TextView style="@style/Title" android:layout_marginStart="8dp" android:text="@string/result" android:textSize="20sp" />
+            </LinearLayout>
+            <LinearLayout style="@style/Row" android:layout_marginTop="12dp" android:layout_marginBottom="24dp" android:paddingHorizontal="20dp">
+                <de.cardpregrader.app.CardFaceView android:id="@+id/result_card" android:layout_width="180dp" android:layout_height="251dp" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="24dp" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:id="@+id/result_name" style="@style/Wrap.Head" android:layout_marginBottom="16dp" android:textColor="@android:color/white" android:textSize="18sp" />
+                    <TextView style="@style/Wrap.Muted" android:text="@string/horizontal" android:textColor="?attr/cgStageMuted" android:textSize="14sp" />
+                    <TextView android:id="@+id/lr" style="@style/Wrap.Strong" android:layout_marginBottom="16dp" android:textColor="@android:color/white" android:textSize="24sp" />
+                    <TextView style="@style/Wrap.Muted" android:text="@string/vertical" android:textColor="?attr/cgStageMuted" android:textSize="14sp" />
+                    <TextView android:id="@+id/tb" style="@style/Wrap.Strong" android:layout_marginBottom="16dp" android:textColor="@android:color/white" android:textSize="24sp" />
+                    <TextView android:id="@+id/grade" style="@style/Wrap.Head" android:textColor="@android:color/white" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingTop="20dp" android:paddingBottom="16dp">
+            <RadioGroup android:id="@+id/result_sides" style="@style/Segments" android:layout_marginBottom="16dp">
+                <RadioButton android:id="@+id/result_front" style="@style/Segment" android:text="@string/front" />
+                <RadioButton android:id="@+id/result_back" style="@style/Segment" android:text="@string/back_side" />
+            </RadioGroup>
+            <LinearLayout style="@style/Row" android:minHeight="44dp"><TextView style="@style/Wrap.Muted" android:layout_width="0dp" android:layout_weight="1" android:text="@string/side_left" /><TextView android:id="@+id/gap_left" style="@style/Wrap.Head" android:textSize="17sp" /></LinearLayout><View style="@style/Divider" />
+            <LinearLayout style="@style/Row" android:minHeight="44dp"><TextView style="@style/Wrap.Muted" android:layout_width="0dp" android:layout_weight="1" android:text="@string/side_right" /><TextView android:id="@+id/gap_right" style="@style/Wrap.Head" android:textSize="17sp" /></LinearLayout><View style="@style/Divider" />
+            <LinearLayout style="@style/Row" android:minHeight="44dp"><TextView style="@style/Wrap.Muted" android:layout_width="0dp" android:layout_weight="1" android:text="@string/side_top" /><TextView android:id="@+id/gap_top" style="@style/Wrap.Head" android:textSize="17sp" /></LinearLayout><View style="@style/Divider" />
+            <LinearLayout style="@style/Row" android:minHeight="44dp"><TextView style="@style/Wrap.Muted" android:layout_width="0dp" android:layout_weight="1" android:text="@string/side_bottom" /><TextView android:id="@+id/gap_bottom" style="@style/Wrap.Head" android:textSize="17sp" /></LinearLayout>
+            <LinearLayout style="@style/Row" android:layout_marginTop="20dp">
+                <Button android:id="@+id/result_again" style="@style/Wide" android:layout_marginEnd="12dp" android:text="@string/measure_new" />
+                <Button android:id="@+id/result_save" style="@style/Wide.Primary" android:text="@string/save" />
+            </LinearLayout>
+            <TextView android:id="@+id/grade_label" style="@style/Hint" android:layout_marginTop="16dp" />
+            <TextView style="@style/Hint" android:text="@string/grades_note" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

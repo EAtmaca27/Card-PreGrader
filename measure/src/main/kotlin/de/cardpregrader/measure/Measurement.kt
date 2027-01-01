@@ -68,14 +68,24 @@ class Measurement(private val guide: List<Pt>) {
         }
         // Innenlinie folgt der gespeicherten Außenlinie, bis sie selbst einmal gesetzt wurde.
         if (s in lines) return
-        val o = lines.getValue(Step(s.side, Edge.OUTER))
-        val d = 3.0 * pxPerMm(s.side)
+        lines[s] = shifted(lines.getValue(Step(s.side, Edge.OUTER)), 3.0 * pxPerMm(s.side))
+    }
+
+    /** Verbreitert den Rand an der aktuellen Linie um [mm]: außen nach außen, innen nach innen. */
+    fun nudge(mm: Double) {
+        val s = current ?: return
+        val l = lines[s] ?: return
+        setCurrent(shifted(l, (if (s.edge == Edge.INNER) mm else -mm) * pxPerMm(s.side)))
+    }
+
+    /** Parallel um [d] Bildpixel zur Kartenmitte verschoben. */
+    private fun shifted(o: Line, d: Double): Line {
         val len = hypot(o.b.x - o.a.x, o.b.y - o.a.y)
         var nx = -(o.b.y - o.a.y) / len
         var ny = (o.b.x - o.a.x) / len
         val c = Pt(guide.sumOf { it.x } / 4, guide.sumOf { it.y } / 4)
         if ((c.x - o.a.x) * nx + (c.y - o.a.y) * ny < 0) { nx = -nx; ny = -ny }
-        lines[s] = Line(Pt(o.a.x + nx * d, o.a.y + ny * d), Pt(o.b.x + nx * d, o.b.y + ny * d))
+        return Line(Pt(o.a.x + nx * d, o.a.y + ny * d), Pt(o.b.x + nx * d, o.b.y + ny * d))
     }
 
     private fun defaultOuter(side: Side): Line {

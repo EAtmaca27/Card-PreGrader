@@ -2,6 +2,7 @@ package de.cardpregrader.app
 
 import android.content.Context
 import android.net.Uri
+import de.cardpregrader.measure.Element
 
 /** Einstellungen der App. */
 class Prefs(context: Context) {
@@ -23,8 +24,13 @@ class Prefs(context: Context) {
         set(v) = p.edit().putString("theme", v).apply()
 
     var design: String
-        get() = p.getString("design", Designs.STANDARD.key)!!
+        get() = p.getString("design", Designs.METER.key)!!
         set(v) = p.edit().putString("design", v).apply()
+
+    /** Element für Farbe und Symbol im Menü von Design B. */
+    var element: Element
+        get() = Element.byKey(p.getString("element", null)) ?: Element.WATER
+        set(v) = p.edit().putString("element", v.key).apply()
 
     var zoom: Float
         get() = p.getFloat("zoom", 2f)

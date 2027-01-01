@@ -1,0 +1,4 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:gravity="bottom|fill_horizontal" android:height="1dp"><shape><solid android:color="?attr/cgLine" /></shape></item>
+    <item android:gravity="bottom|fill_horizontal" android:height="3dp"><selector><item android:state_checked="true"><shape><solid android:color="?attr/cgAccent" /></shape></item></selector></item>
+</layer-list>
