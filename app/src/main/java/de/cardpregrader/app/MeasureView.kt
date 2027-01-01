@@ -11,6 +11,7 @@ import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewConfiguration
+import de.cardpregrader.measure.guideRect
 import de.cardpregrader.measure.CARD_W_MM
 import de.cardpregrader.measure.Edge
 import de.cardpregrader.measure.Line
@@ -69,7 +70,7 @@ class MeasureView(context: Context, attrs: AttributeSet?) : View(context, attrs)
     /** Startwert: die kurze Bildschirmseite zeigt etwa 20 mm. */
     private fun baseZoom(): Float {
         val s = source ?: return 1f
-        val g = GuideView.guideRect(s.width.toDouble(), s.height.toDouble())
+        val g = guideRect(s.width.toDouble(), s.height.toDouble())
         return (width / 20.0 / ((g[1].x - g[0].x) / CARD_W_MM)).toFloat()
     }
 

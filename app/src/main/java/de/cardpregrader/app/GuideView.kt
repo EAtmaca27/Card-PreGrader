@@ -8,9 +8,7 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.HapticFeedbackConstants
 import android.view.View
-import de.cardpregrader.measure.CARD_H_MM
-import de.cardpregrader.measure.CARD_W_MM
-import de.cardpregrader.measure.Pt
+import de.cardpregrader.measure.guideRect
 import java.util.Locale
 import kotlin.math.sqrt
 
@@ -96,17 +94,5 @@ class GuideView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         val c = r.width() * 0.045f
         canvas.drawRoundRect(r, c, c, paint)
         drawLevel(canvas, r.centerX(), r.centerY(), r.width() * 0.4f)
-    }
-
-    companion object {
-        private const val FILL = 0.84
-
-        fun guideRect(w: Double, h: Double): List<Pt> {
-            // Bei abweichendem Seitenverhältnis zeigt die Vorschau den mittigen 3:4-Ausschnitt.
-            val s = minOf(w / 3, h / 4) * 4 * FILL / CARD_H_MM
-            val x = s * CARD_W_MM / 2
-            val y = s * CARD_H_MM / 2
-            return listOf(Pt(w / 2 - x, h / 2 - y), Pt(w / 2 + x, h / 2 - y), Pt(w / 2 + x, h / 2 + y), Pt(w / 2 - x, h / 2 + y))
-        }
     }
 }

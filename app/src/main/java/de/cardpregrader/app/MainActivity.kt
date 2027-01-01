@@ -29,6 +29,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.view.PreviewView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import de.cardpregrader.measure.guideRect
 import de.cardpregrader.measure.Edge
 import de.cardpregrader.measure.Measurement
 import de.cardpregrader.measure.Ratio
@@ -250,7 +251,7 @@ class MainActivity : ComponentActivity() {
     private fun showLive(u: LiveTracker.Update) {
         val src = liveSource ?: LiveSource(u.width, u.height).also {
             liveSource = it
-            beginMeasure(it, Measurement(GuideView.guideRect(u.width.toDouble(), u.height.toDouble())), null)
+            beginMeasure(it, Measurement(guideRect(u.width.toDouble(), u.height.toDouble())), null)
             u.frame?.let { f -> storeLiveFrame(f, u) }
         }
         val nowLost = u.frame == null
