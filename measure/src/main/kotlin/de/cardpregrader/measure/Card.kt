@@ -6,6 +6,15 @@ import java.util.Properties
 
 enum class Face(val suffix: String) { FRONT("vorne"), BACK("hinten") }
 
+/** Element einer Karte. Der Nutzer wählt es selbst, gemessen wird es nicht. */
+enum class Element(val key: String) {
+    WATER("wasser"), FIRE("feuer"), PLANT("pflanze"), ELECTRIC("elektro"), PSYCHIC("psycho");
+
+    companion object {
+        fun byKey(key: String?) = entries.firstOrNull { it.key == key }
+    }
+}
+
 /** Ungefähre Kartenlage in einem Bild: mittig, wie der Rahmen in der Kamera (oben links im Uhrzeigersinn). */
 fun guideRect(w: Double, h: Double): List<Pt> {
     // Bei abweichendem Seitenverhältnis zeigt die Vorschau den mittigen 3:4-Ausschnitt.
@@ -22,10 +31,13 @@ data class FaceState(val rotation: Int, val width: Int, val height: Int, val lin
         return lines?.let { runCatching { Measurement.decode(g, it) }.getOrNull() } ?: Measurement(g)
     }
 
+    /** Derselbe Stand mit Schritt 1 als nächstem; die Linien bleiben als Startlage erhalten. */
+    fun restarted() = copy(lines = measurement().apply { while (index > 0) undo() }.encode())
+
     fun rotated() = FaceState((rotation + 90) % 360, height, width)
 }
 
-data class CardState(val faces: Map<Face, FaceState> = emptyMap(), val finishedAt: Long = 0) {
+data class CardState(val faces: Map<Face, FaceState> = emptyMap(), val finishedAt: Long = 0, val element: Element? = null) {
     fun with(face: Face, s: FaceState) = copy(faces = faces + (face to s))
 
     fun isMeasured(face: Face) = faces[face]?.measurement()?.done == true
@@ -44,6 +56,7 @@ data class CardState(val faces: Map<Face, FaceState> = emptyMap(), val finishedA
     fun encode(): String {
         val p = Properties()
         if (finishedAt > 0) p["finished"] = "$finishedAt"
+        element?.let { p["element"] = it.key }
         grade()?.let { p["psa.centering"] = "$it" }
         for ((f, s) in faces) {
             p["${f.suffix}.rotation"] = "${s.rotation}"
@@ -66,7 +79,7 @@ data class CardState(val faces: Map<Face, FaceState> = emptyMap(), val finishedA
                     p.getProperty("${f.suffix}.lines"),
                 )
             }
-            return CardState(faces.toMap(), p.getProperty("finished")?.toLong() ?: 0)
+            return CardState(faces.toMap(), p.getProperty("finished")?.toLong() ?: 0, Element.byKey(p.getProperty("element")))
         }
     }
 }

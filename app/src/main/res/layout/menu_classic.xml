@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="?attr/cgHeader" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingBottom="24dp">
+            <LinearLayout style="@style/Row" android:minHeight="56dp"><TextView style="@style/Title" android:text="@string/app_name" android:textSize="20sp" /></LinearLayout>
+            <LinearLayout android:id="@+id/latest" style="@style/Row" android:layout_marginTop="16dp" android:clickable="true" android:focusable="true">
+                <ImageView android:id="@+id/latest_image" android:layout_width="180dp" android:layout_height="251dp" android:background="#D9DDD3" android:importantForAccessibility="no" android:scaleType="centerCrop" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="24dp" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:id="@+id/latest_label" style="@style/Wrap.Muted" android:text="@string/recent" android:textColor="?attr/cgStageMuted" android:textSize="14sp" />
+                    <TextView android:id="@+id/latest_name" style="@style/Wrap.Head" android:textColor="@android:color/white" android:textSize="18sp" />
+                    <LinearLayout android:id="@+id/latest_values" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+                        <TextView style="@style/Wrap.Muted" android:layout_marginTop="16dp" android:text="@string/horizontal" android:textColor="?attr/cgStageMuted" android:textSize="14sp" />
+                        <TextView android:id="@+id/latest_lr" style="@style/Wrap.Strong" android:textColor="@android:color/white" android:textSize="24sp" />
+                        <TextView style="@style/Wrap.Muted" android:layout_marginTop="16dp" android:text="@string/vertical" android:textColor="?attr/cgStageMuted" android:textSize="14sp" />
+                        <TextView android:id="@+id/latest_tb" style="@style/Wrap.Strong" android:textColor="@android:color/white" android:textSize="24sp" />
+                        <TextView android:id="@+id/latest_grade" style="@style/Wrap.Head" android:layout_marginTop="16dp" android:textColor="@android:color/white" android:textSize="17sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/recent" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <View style="@style/Divider" android:layout_marginTop="24dp" android:background="#526058" />
+                <LinearLayout android:id="@+id/recent_cards" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:baselineAligned="false" android:orientation="horizontal" />
+            </LinearLayout>
+        </LinearLayout>
+        <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+        <LinearLayout android:id="@+id/menu_panel" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="?attr/cgPanel" android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingTop="20dp">
+            <LinearLayout android:id="@+id/menu_photo" style="@style/Row" android:background="@drawable/button_primary" android:clickable="true" android:focusable="true" android:minHeight="84dp" android:paddingHorizontal="20dp">
+                <ImageView style="@style/Deco" android:layout_width="28dp" android:layout_height="28dp" android:layout_marginEnd="16dp" android:src="@drawable/ic_camera" android:tint="?attr/cgOnPrimary" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView style="@style/Wrap.Head" android:text="@string/menu_photo" android:textColor="?attr/cgOnPrimary" />
+                    <TextView style="@style/Wrap" android:alpha="0.8" android:text="@string/menu_photo_hint" android:textColor="?attr/cgOnPrimary" android:textSize="14sp" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/menu_live" style="@style/Row" android:background="?android:attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:minHeight="72dp" android:paddingHorizontal="20dp">
+                <ImageView style="@style/Deco" android:layout_marginEnd="16dp" android:src="@drawable/ic_live" android:tint="?attr/cgText" />
+                <TextView style="@style/Wrap.Strong" android:layout_width="0dp" android:layout_weight="1" android:text="@string/menu_live" android:textSize="17sp" />
+            </LinearLayout>
+            <View style="@style/Divider" />
+            <LinearLayout android:id="@+id/menu_gallery" style="@style/Row" android:background="?android:attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:minHeight="72dp" android:paddingHorizontal="20dp">
+                <ImageView style="@style/Deco" android:layout_marginEnd="16dp" android:src="@drawable/ic_gallery" android:tint="?attr/cgText" />
+                <TextView style="@style/Wrap.Strong" android:layout_width="0dp" android:layout_weight="1" android:text="@string/gallery" android:textSize="17sp" />
+            </LinearLayout>
+            <View style="@style/Divider" />
+            <LinearLayout android:id="@+id/menu_settings" style="@style/Row" android:background="?android:attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:minHeight="72dp" android:paddingHorizontal="20dp">
+                <ImageView style="@style/Deco" android:layout_marginEnd="16dp" android:src="@drawable/ic_settings" android:tint="?attr/cgText" />
+                <TextView style="@style/Wrap.Strong" android:layout_width="0dp" android:layout_weight="1" android:text="@string/settings" android:textSize="17sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -17,22 +18,27 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import java.util.concurrent.Executors
 
+/** Schrift des gewählten Designs. */
+fun Context.designFont(@AttrRes attr: Int): Typeface = resources.getFont(TypedValue().also { theme.resolveAttribute(attr, it, true) }.resourceId)
+
 /** Farbe des gewählten Designs. */
 fun Context.designColor(@AttrRes attr: Int): Int = TypedValue().also { theme.resolveAttribute(attr, it, true) }.data
 
 /** Wendet Design und Hell-/Dunkelmodus an und stellt einen Hintergrund-Thread bereit. */
 abstract class BaseActivity : ComponentActivity() {
-    /** Kamera und Messung bleiben dunkel, damit das Umfeld die Kanten nicht überstrahlt. */
-    protected open val alwaysDark = false
+    /** Kamera und Messung dürfen mitten in der Arbeit nicht neu aufgebaut werden. */
+    protected open val keepsLook = false
     protected val io = Executors.newSingleThreadExecutor()
     protected lateinit var prefs: Prefs
         private set
+    protected lateinit var design: Designs
+        private set
     private var look = ""
 
-    private fun currentLook() = "${prefs.design} ${prefs.theme}"
+    private fun currentLook() = "${prefs.design} ${prefs.theme} ${prefs.element}"
 
     override fun attachBaseContext(base: Context) {
-        val night = when (if (alwaysDark) Prefs.DARK else Prefs(base).theme) {
+        val night = when (Prefs(base).theme) {
             Prefs.DARK -> Configuration.UI_MODE_NIGHT_YES
             Prefs.LIGHT -> Configuration.UI_MODE_NIGHT_NO
             else -> return super.attachBaseContext(base)
@@ -45,20 +51,33 @@ abstract class BaseActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         prefs = Prefs(this)
         look = currentLook()
-        setTheme(Designs.byKey(prefs.design).style)
+        design = Designs.byKey(prefs.design)
+        setTheme(design.style)
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
     }
 
     override fun onStart() {
         super.onStart()
-        if (!alwaysDark && look != currentLook()) recreate()
+        if (!keepsLook && look != currentLook()) recreate()
     }
 
-    protected fun fitInsets(root: View) = ViewCompat.setOnApplyWindowInsetsListener(root) { v, i ->
-        val b = i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-        v.setPadding(b.left, b.top, b.right, b.bottom)
-        WindowInsetsCompat.CONSUMED
+    /** Hält Platz für die Systemleisten: [top] und [bottom] reichen mit ihrer Farbe bis an den Bildschirmrand. */
+    protected fun fitInsets(root: View, top: List<View>, bottom: List<View>) {
+        val tops = top.map { it to it.paddingTop }
+        val bottoms = bottom.map { it to it.paddingBottom }
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, i ->
+            val b = i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            v.setPadding(b.left, 0, b.right, 0)
+            for ((t, p) in tops) t.setPadding(t.paddingLeft, p + b.top, t.paddingRight, t.paddingBottom)
+            for ((t, p) in bottoms) t.setPadding(t.paddingLeft, t.paddingTop, t.paddingRight, p + b.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+    }
+
+    /** Helle Symbole in der Statusleiste für dunkle Kopfbereiche. */
+    protected fun lightStatusIcons(light: Boolean) {
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !light
     }
 
     /** Führt [work] im Hintergrund aus und [done] danach auf dem Hauptthread, sofern die Ansicht noch besteht. */

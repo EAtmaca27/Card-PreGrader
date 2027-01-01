@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+    <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <LinearLayout style="@style/Row" android:minHeight="64dp" android:paddingHorizontal="16dp">
+                <TextView style="@style/Title" android:layout_width="0dp" android:layout_weight="1" android:fontFamily="@font/gabarito_700" android:text="@string/app_name" android:textSize="26sp" />
+                <FrameLayout android:layout_width="28dp" android:layout_height="28dp" android:layout_marginStart="3dp"><ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/circle" android:backgroundTint="#2F4BE0" android:importantForAccessibility="no" android:padding="5dp" android:src="@drawable/el_water" android:tint="#FFFFFF" /></FrameLayout>
+                <FrameLayout android:layout_width="28dp" android:layout_height="28dp" android:layout_marginStart="3dp"><ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/circle" android:backgroundTint="#E4532F" android:importantForAccessibility="no" android:padding="5dp" android:src="@drawable/el_fire" android:tint="#FFFFFF" /></FrameLayout>
+                <FrameLayout android:layout_width="28dp" android:layout_height="28dp" android:layout_marginStart="3dp"><ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/circle" android:backgroundTint="#2F7D5B" android:importantForAccessibility="no" android:padding="5dp" android:src="@drawable/el_plant" android:tint="#FFFFFF" /></FrameLayout>
+                <FrameLayout android:layout_width="28dp" android:layout_height="28dp" android:layout_marginStart="3dp"><ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/circle" android:backgroundTint="#FFC933" android:importantForAccessibility="no" android:padding="5dp" android:src="@drawable/el_electric" android:tint="#191B3A" /></FrameLayout>
+                <FrameLayout android:layout_width="28dp" android:layout_height="28dp" android:layout_marginStart="3dp"><ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/circle" android:backgroundTint="#7A5BC7" android:importantForAccessibility="no" android:padding="5dp" android:src="@drawable/el_psycho" android:tint="#FFFFFF" /></FrameLayout>
+            </LinearLayout>
+            <FrameLayout android:id="@+id/menu_photo" android:layout_width="match_parent" android:layout_height="168dp" android:layout_marginHorizontal="16dp" android:background="@drawable/hero_tile" android:clickable="true" android:clipToOutline="true" android:focusable="true" android:foreground="?android:attr/selectableItemBackground">
+                <ImageView android:id="@+id/hero_art" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:scaleType="centerCrop" />
+                <LinearLayout android:layout_width="210dp" android:layout_height="wrap_content" android:layout_gravity="bottom" android:layout_margin="20dp" android:orientation="vertical">
+                    <TextView android:id="@+id/hero_title" style="@style/Wrap.Head" android:text="@string/menu_photo" android:textSize="29sp" />
+                    <TextView android:id="@+id/hero_hint" style="@style/Wrap" android:layout_marginTop="6dp" android:text="@string/menu_photo_hint" android:textSize="15sp" />
+                </LinearLayout>
+                <FrameLayout android:layout_width="108dp" android:layout_height="126dp" android:layout_gravity="end|center_vertical" android:layout_marginEnd="20dp">
+                    <ImageView android:id="@+id/hero_badge" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" />
+                    <ImageView android:id="@+id/hero_camera" android:layout_width="52dp" android:layout_height="52dp" android:layout_gravity="center_horizontal" android:layout_marginTop="49dp" android:importantForAccessibility="no" android:src="@drawable/ic_b_camera" />
+                </FrameLayout>
+            </FrameLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="172dp" android:layout_marginHorizontal="16dp" android:layout_marginTop="12dp" android:baselineAligned="false" android:orientation="horizontal">
+                <FrameLayout android:id="@+id/menu_live" android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginEnd="12dp" android:layout_weight="1" android:background="@drawable/tile_live" android:clickable="true" android:focusable="true">
+                    <ImageView style="@style/Deco" android:layout_width="44dp" android:layout_height="44dp" android:layout_margin="18dp" android:src="@drawable/ic_b_live" />
+                    <ImageView style="@style/Deco" android:layout_width="104dp" android:layout_height="104dp" android:layout_gravity="end" android:layout_marginTop="10dp" android:layout_marginEnd="8dp" android:src="@drawable/deco_bolt" />
+                    <TextView style="@style/Wrap.Head" android:layout_width="130dp" android:layout_gravity="bottom" android:layout_margin="20dp" android:text="@string/menu_live" android:textColor="#191B3A" android:textSize="22sp" />
+                </FrameLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
+                    <LinearLayout android:id="@+id/menu_gallery" android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginBottom="12dp" android:layout_weight="1" android:background="@drawable/tile_gallery" android:clickable="true" android:focusable="true" android:gravity="center_vertical" android:paddingHorizontal="16dp">
+                        <ImageView style="@style/Deco" android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_b_gallery" />
+                        <TextView style="@style/Wrap.Head" android:layout_width="0dp" android:layout_marginStart="10dp" android:layout_weight="1" android:maxLines="1" android:text="@string/gallery" android:textColor="#191B3A" />
+                        <ImageView style="@style/Deco" android:layout_width="36dp" android:layout_height="36dp" android:src="@drawable/deco_leaf" />
+                    </LinearLayout>
+                    <LinearLayout android:id="@+id/menu_settings" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/tile_settings" android:clickable="true" android:focusable="true" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="8dp">
+                        <ImageView style="@style/Deco" android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_b_settings" />
+                        <TextView style="@style/Wrap.Head" android:layout_width="0dp" android:layout_height="28dp" android:layout_marginStart="10dp" android:layout_weight="1" android:autoSizeMaxTextSize="18sp" android:autoSizeMinTextSize="12sp" android:autoSizeTextType="uniform" android:gravity="center_vertical" android:maxLines="1" android:text="@string/settings" android:textColor="#191B3A" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/recent" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <TextView style="@style/Wrap.Head" android:layout_marginHorizontal="16dp" android:layout_marginTop="20dp" android:layout_marginBottom="12dp" android:text="@string/recent" />
+                <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:clipToPadding="false" android:paddingHorizontal="16dp" android:scrollbars="none">
+                    <LinearLayout android:id="@+id/recent_cards" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" />
+                </HorizontalScrollView>
+            </LinearLayout>
+            <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+            <ImageView android:id="@+id/meadow" android:layout_width="match_parent" android:layout_height="92dp" android:importantForAccessibility="no" android:scaleType="fitXY" android:src="@drawable/meadow" />
+    </LinearLayout>
+</ScrollView>

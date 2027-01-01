@@ -113,8 +113,8 @@ class MeasureFlowTest {
             key(a, KeyEvent.KEYCODE_VOLUME_UP)
         }
         shot(a, "ergebnis")
-        val text = a.findViewById<TextView>(R.id.results).text.toString()
-        assertTrue(text, text.contains("Links: 2,95 mm") && text.contains("45,7 / 54,3 %") && text.contains("52,3 / 47,7 %"))
+        assertEquals("2,95 mm", a.findViewById<TextView>(R.id.gap_left).text.toString())
+        assertEquals("45,7/54,3\n52,3/47,7", a.findViewById<TextView>(R.id.ratio).text.toString())
         key(a, KeyEvent.KEYCODE_VOLUME_DOWN)
         assertEquals(7, m.index)
     }
@@ -183,6 +183,11 @@ class MeasureFlowTest {
         waitFor("Rückseite") { a.face == Face.BACK && a.measurement?.index == 0 }
         repeat(8) { key(a, KeyEvent.KEYCODE_VOLUME_UP) }
         click(a, R.id.save)
+        waitFor("Ergebnis") { a.showingResult }
+        shot(a, "ergebnis-ansicht")
+        // Erst „Speichern“ legt die Karte ab.
+        assertTrue(store.open().any { it.name == name })
+        click(a, R.id.result_save)
         waitFor("Ablegen") { a.cardName == null }
 
         assertTrue(store.open().none { it.name == name })

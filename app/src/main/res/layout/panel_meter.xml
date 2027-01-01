@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingTop="14dp" android:paddingBottom="12dp">
+    <LinearLayout style="@style/Row">
+        <TextView android:id="@+id/step" style="@style/Wrap.Head" android:layout_width="0dp" android:layout_weight="1" />
+        <TextView android:id="@+id/count" style="@style/Wrap.Muted" />
+    </LinearLayout>
+    <View style="@style/Divider" android:layout_marginTop="10dp" />
+    <LinearLayout style="@style/Row" android:layout_marginVertical="10dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView style="@style/Wrap.Muted" android:text="@string/side_right" android:textSize="14sp" />
+            <TextView android:id="@+id/gap_right" style="@style/Wrap.Strong" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView style="@style/Wrap.Muted" android:text="@string/side_left" android:textSize="14sp" />
+            <TextView android:id="@+id/gap_left" style="@style/Wrap.Strong" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView style="@style/Wrap.Muted" android:text="@string/side_top" android:textSize="14sp" />
+            <TextView android:id="@+id/gap_top" style="@style/Wrap.Strong" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView style="@style/Wrap.Muted" android:text="@string/side_bottom" android:textSize="14sp" />
+            <TextView android:id="@+id/gap_bottom" style="@style/Wrap.Strong" />
+        </LinearLayout>
+    </LinearLayout>
+    <View style="@style/Divider" />
+    <LinearLayout style="@style/Row" android:layout_marginVertical="8dp">
+        <TextView android:id="@+id/ratio_label" style="@style/Wrap.Muted" android:layout_width="0dp" android:layout_weight="1" android:minLines="2" android:gravity="center_vertical" />
+        <TextView android:id="@+id/ratio" style="@style/Wrap.Head" android:gravity="end" />
+    </LinearLayout>
+    <LinearLayout style="@style/Row">
+        <Button android:id="@+id/undo" style="@style/Wide" android:layout_marginEnd="12dp" android:text="@string/undo" />
+        <Button android:id="@+id/save" style="@style/Wide.Primary" android:layout_weight="2" android:text="@string/save" />
+    </LinearLayout>
+    <TextView android:id="@+id/step_hint" style="@style/Hint" android:layout_marginTop="8dp" android:gravity="center" android:minLines="2" />
+</LinearLayout>

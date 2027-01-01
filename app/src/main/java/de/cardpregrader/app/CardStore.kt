@@ -21,6 +21,8 @@ class Card(
     val images: Map<Face, Entry>,
     val state: CardState,
     val result: Entry? = null,
+    /** Es gibt einen noch nicht abgelegten Zwischenstand. */
+    val pending: Boolean = false,
 ) {
     val modified get() = if (finished && state.finishedAt > 0) state.finishedAt else images.values.maxOf { it.modified }
 }
@@ -82,7 +84,7 @@ class CardStore(private val context: Context) {
 
     fun find(name: String, finished: Boolean): Card {
         val c = (if (finished) finished() else open()).firstOrNull { it.name == name } ?: error("Karte nicht gefunden")
-        return workingState(name, finished)?.let { Card(c.name, c.finished, c.images, it, c.result) } ?: c
+        return workingState(name, finished)?.let { Card(c.name, c.finished, c.images, it, c.result, pending = true) } ?: c
     }
 
     private fun group(files: List<Entry>): Map<String, Map<Face, Entry>> {

@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" android:background="@drawable/button" android:clickable="true" android:focusable="true" android:minHeight="84dp" android:gravity="center_vertical" android:orientation="vertical" android:padding="18dp">
-    <TextView android:id="@+id/item_title" style="@style/Body" android:textSize="19sp" android:textStyle="bold" />
-    <TextView android:id="@+id/item_hint" style="@style/Body" android:textColor="?attr/cgMuted" android:textSize="14sp" />
-</LinearLayout>

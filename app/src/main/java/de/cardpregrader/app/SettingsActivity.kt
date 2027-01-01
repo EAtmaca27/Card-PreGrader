@@ -5,8 +5,10 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.view.LayoutInflater
 import android.view.View
-import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.Switch
 import android.widget.TextView
@@ -21,7 +23,7 @@ class SettingsActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
-        fitInsets(findViewById(R.id.root))
+        fitInsets(findViewById(R.id.root), listOf(findViewById(R.id.header)), listOf(findViewById(R.id.scroll)))
         findViewById<View>(R.id.close).setOnClickListener { finish() }
 
         val themes = mapOf(R.id.theme_system to Prefs.SYSTEM, R.id.theme_light to Prefs.LIGHT, R.id.theme_dark to Prefs.DARK)
@@ -29,16 +31,10 @@ class SettingsActivity : BaseActivity() {
         choice(R.id.zoom, mapOf(R.id.zoom_1 to 1f, R.id.zoom_2 to 2f, R.id.zoom_3 to 3f), prefs.zoom) { prefs.zoom = it }
         toggle(R.id.haptics, prefs.haptics) { prefs.haptics = it }
 
-        val design = findViewById<Button>(R.id.design)
-        design.text = getString(R.string.design_current, getString(Designs.byKey(prefs.design).label))
-        design.setOnClickListener {
-            AlertDialog.Builder(this).setTitle(R.string.design)
-                .setSingleChoiceItems(Designs.entries.map { getString(it.label) }.toTypedArray(), Designs.byKey(prefs.design).ordinal) { d, i ->
-                    d.dismiss()
-                    prefs.design = Designs.entries[i].key
-                    recreate()
-                }.show()
-        }
+        showDesigns()
+        val section = findViewById<View>(R.id.element_section)
+        section.visibility = if (design.elements) View.VISIBLE else View.GONE
+        showElements()
 
         findViewById<View>(R.id.folder_change).setOnClickListener { pickFolder.launch(CardStore.PICTURES) }
         showFolder()
@@ -63,6 +59,33 @@ class SettingsActivity : BaseActivity() {
         findViewById<TextView>(R.id.version).text = getString(R.string.version, packageManager.getPackageInfo(packageName, 0).versionName)
     }
 
+    private fun showDesigns() {
+        val row = findViewById<LinearLayout>(R.id.design)
+        for (d in Designs.entries) {
+            val v = LayoutInflater.from(this).inflate(R.layout.design_choice, row, false)
+            v.findViewById<PreviewFrame>(R.id.preview_frame).apply {
+                setImageResource(d.preview)
+                isSelected = d == design
+            }
+            v.findViewById<TextView>(R.id.design_name).setText(d.label)
+            v.findViewById<RadioButton>(R.id.design_radio).isChecked = d == design
+            v.isSelected = d == design
+            v.contentDescription = getString(d.label)
+            v.setOnClickListener {
+                if (d != design) {
+                    prefs.design = d.key
+                    recreate()
+                }
+            }
+            row.addView(v)
+        }
+    }
+
+    private fun showElements(): Unit = fillElements(this, findViewById(R.id.elements), prefs.element) {
+        prefs.element = it
+        showElements()
+    }
+
     private fun <T> choice(group: Int, options: Map<Int, T>, value: T, set: (T) -> Unit) {
         val g = findViewById<RadioGroup>(group)
         options.entries.firstOrNull { it.value == value }?.let { g.check(it.key) }
@@ -81,7 +104,7 @@ class SettingsActivity : BaseActivity() {
     }
 
     private fun moveCards(uri: Uri) {
-        val button = findViewById<Button>(R.id.folder_change)
+        val button = findViewById<View>(R.id.folder_change)
         button.isEnabled = false
         findViewById<TextView>(R.id.folder).setText(R.string.folder_moving)
         val end = { button.isEnabled = true; showFolder() }

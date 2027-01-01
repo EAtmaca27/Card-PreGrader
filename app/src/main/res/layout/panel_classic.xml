@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="?attr/cgStage" android:gravity="center_horizontal" android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingBottom="12dp">
+        <TextView android:id="@+id/gap" style="@style/Wrap.Strong" android:textColor="@android:color/white" android:textSize="48sp" />
+        <LinearLayout style="@style/Row" android:gravity="center">
+            <TextView android:id="@+id/ratio_label" style="@style/Wrap.Muted" android:textColor="?attr/cgStageMuted" />
+            <TextView android:id="@+id/ratio" style="@style/Wrap.Strong" android:layout_marginStart="8dp" android:gravity="end" android:textColor="@android:color/white" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingTop="4dp" android:paddingBottom="12dp">
+        <LinearLayout style="@style/Row">
+            <TextView android:id="@+id/step" style="@style/Wrap.Head" android:layout_width="0dp" android:layout_weight="1" />
+            <Button android:id="@+id/undo" style="@style/Button.Link" android:layout_width="wrap_content" android:layout_height="48dp" android:paddingStart="8dp" android:paddingEnd="0dp" android:text="@string/undo" />
+        </LinearLayout>
+        <de.cardpregrader.app.StepBar android:id="@+id/progress" android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginBottom="16dp" />
+        <LinearLayout style="@style/Row">
+            <ImageButton android:id="@+id/minus" android:layout_width="56dp" android:layout_height="56dp" android:background="@drawable/button" android:contentDescription="@string/nudge_less" android:src="@drawable/ic_minus" android:tint="?attr/cgText" />
+            <Button android:id="@+id/save" style="@style/Wide.Primary" android:layout_marginHorizontal="12dp" android:text="@string/save" />
+            <ImageButton android:id="@+id/plus" android:layout_width="56dp" android:layout_height="56dp" android:background="@drawable/button" android:contentDescription="@string/nudge_more" android:src="@drawable/ic_plus" android:tint="?attr/cgText" />
+        </LinearLayout>
+        <TextView android:id="@+id/step_hint" style="@style/Hint" android:layout_marginTop="10dp" android:gravity="center" android:minLines="2" />
+    </LinearLayout>
+</LinearLayout>

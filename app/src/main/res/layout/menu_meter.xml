@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+    <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingBottom="16dp">
+            <LinearLayout style="@style/Row" android:minHeight="56dp"><TextView style="@style/Title" android:text="@string/app_name" /></LinearLayout>
+            <FrameLayout android:id="@+id/menu_photo" android:layout_width="match_parent" android:layout_height="256dp" android:background="@drawable/hero_meter" android:clickable="true" android:clipToOutline="true" android:focusable="true" android:foreground="?android:attr/selectableItemBackground">
+                <ImageView style="@style/Deco" android:layout_width="190dp" android:layout_height="256dp" android:layout_gravity="end" android:src="@drawable/hero_a" />
+                <TextView style="@style/Wrap.Head" android:layout_gravity="end" android:layout_marginTop="199dp" android:layout_marginEnd="8dp" android:importantForAccessibility="no" android:text="@string/sample_gap" android:textColor="@android:color/white" android:textSize="18dp" />
+                <ImageView style="@style/Deco" android:layout_width="28dp" android:layout_height="28dp" android:layout_margin="16dp" android:src="@drawable/ic_camera" />
+                <LinearLayout android:layout_width="180dp" android:layout_height="wrap_content" android:layout_gravity="bottom" android:layout_margin="16dp" android:orientation="vertical">
+                    <TextView style="@style/Wrap.Head" android:text="@string/menu_photo" android:textColor="@android:color/white" android:textSize="26sp" />
+                    <TextView style="@style/Wrap" android:layout_width="140dp" android:layout_marginTop="6dp" android:text="@string/menu_photo_hint" android:textColor="?attr/cgStageMuted" android:textSize="14sp" />
+                </LinearLayout>
+            </FrameLayout>
+            <Space android:layout_width="0dp" android:layout_height="8dp" />
+            <LinearLayout android:id="@+id/menu_live" style="@style/Row" android:background="?android:attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:minHeight="56dp" android:paddingHorizontal="0dp">
+                <ImageView style="@style/Deco" android:layout_marginEnd="16dp" android:src="@drawable/ic_live" android:tint="?attr/cgText" />
+                <TextView style="@style/Wrap.Strong" android:layout_width="0dp" android:layout_weight="1" android:text="@string/menu_live" android:textSize="17sp" />
+                <ImageView style="@style/Deco" android:src="@drawable/ic_chevron" android:tint="?attr/cgMuted" />
+            </LinearLayout>
+            <View style="@style/Divider" />
+            <LinearLayout android:id="@+id/menu_gallery" style="@style/Row" android:background="?android:attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:minHeight="56dp" android:paddingHorizontal="0dp">
+                <ImageView style="@style/Deco" android:layout_marginEnd="16dp" android:src="@drawable/ic_gallery" android:tint="?attr/cgText" />
+                <TextView style="@style/Wrap.Strong" android:layout_width="0dp" android:layout_weight="1" android:text="@string/gallery" android:textSize="17sp" />
+                <ImageView style="@style/Deco" android:src="@drawable/ic_chevron" android:tint="?attr/cgMuted" />
+            </LinearLayout>
+            <View style="@style/Divider" />
+            <LinearLayout android:id="@+id/menu_settings" style="@style/Row" android:background="?android:attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:minHeight="56dp" android:paddingHorizontal="0dp">
+                <ImageView style="@style/Deco" android:layout_marginEnd="16dp" android:src="@drawable/ic_settings" android:tint="?attr/cgText" />
+                <TextView style="@style/Wrap.Strong" android:layout_width="0dp" android:layout_weight="1" android:text="@string/settings" android:textSize="17sp" />
+                <ImageView style="@style/Deco" android:src="@drawable/ic_chevron" android:tint="?attr/cgMuted" />
+            </LinearLayout>
+            <View style="@style/Divider" />
+            <LinearLayout android:id="@+id/recent" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <LinearLayout style="@style/Row" android:layout_marginTop="20dp">
+                    <TextView style="@style/Wrap.Head" android:layout_width="0dp" android:layout_weight="1" android:text="@string/recent" android:textSize="17sp" />
+                    <TextView style="@style/Wrap.Muted" android:text="@string/max_grade" android:textSize="12sp" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/recent_cards" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            </LinearLayout>
+    </LinearLayout>
+</ScrollView>
