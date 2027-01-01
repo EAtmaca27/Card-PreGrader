@@ -1,0 +1,155 @@
+package de.cardpregrader.app
+
+import android.Manifest
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.os.SystemClock
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.View
+import android.widget.TextView
+import de.cardpregrader.measure.CARD_W_MM
+import de.cardpregrader.measure.Edge
+import de.cardpregrader.measure.Line
+import de.cardpregrader.measure.Pt
+import de.cardpregrader.measure.Side
+import java.io.ByteArrayOutputStream
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.rule.ActivityTestRule
+import androidx.test.rule.GrantPermissionRule
+import org.junit.Rule
+
+@Suppress("DEPRECATION")
+class MeasureFlowTest {
+    @get:Rule(order = 0)
+    val permission: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.CAMERA)
+
+    @get:Rule(order = 1)
+    val rule = ActivityTestRule(MainActivity::class.java)
+
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+
+    private fun ui(block: () -> Unit) {
+        instrumentation.runOnMainSync(block)
+        instrumentation.waitForIdleSync()
+    }
+
+    private val w = 3000
+    private val h = 4000
+    private val guide = GuideView.guideRect(w.toDouble(), h.toDouble())
+    private val scale = (guide[1].x - guide[0].x) / CARD_W_MM
+
+    /** Karte liegt 20 px neben dem Rahmen; Ränder in mm: links 2,95, rechts 3,5, oben 3,4, unten 3,1. */
+    private val dx = 20.0
+    private val x0 = guide[0].x + dx
+    private val y0 = guide[0].y
+    private val x1 = guide[2].x + dx
+    private val y1 = guide[2].y
+
+    private fun card() = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { b ->
+        val c = Canvas(b)
+        val p = Paint()
+        c.drawColor(Color.rgb(60, 60, 70))
+        p.color = Color.rgb(250, 215, 60)
+        c.drawRect(x0.toFloat(), y0.toFloat(), x1.toFloat(), y1.toFloat(), p)
+        p.color = Color.rgb(200, 70, 50)
+        c.drawRect((x0 + 2.95 * scale).toFloat(), (y0 + 3.4 * scale).toFloat(), (x1 - 3.5 * scale).toFloat(), (y1 - 3.1 * scale).toFloat(), p)
+    }
+
+    private fun jpeg(b: Bitmap) = ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.JPEG, 95, it) }.toByteArray()
+
+    private fun shot(a: MainActivity, name: String) {
+        val v = a.findViewById<View>(R.id.root)
+        instrumentation.waitForIdleSync()
+        val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
+        ui { v.draw(Canvas(b)) }
+        File(a.getExternalFilesDir(null), "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) }
+    }
+
+    private fun key(a: MainActivity, code: Int) {
+        SystemClock.sleep(400)
+        ui {
+            a.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
+            a.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+        }
+    }
+
+    private fun touch(v: View, action: Int, x: Float, y: Float, t: Long) =
+        ui { MotionEvent.obtain(0, t, action, x, y, 0).let { v.dispatchTouchEvent(it); it.recycle() } }
+
+    @Test fun volumeKeysRecordAllBorders() {
+        val a = rule.activity
+        shot(a, "kamera")
+        val photo = PhotoSource.decode(jpeg(card()), 0)
+        ui { a.beginMeasure(photo) }
+        val m = a.measurement!!
+        while (!m.done) {
+            val s = m.current!!
+            val inner = s.edge == Edge.INNER
+            fun d(mm: Double) = if (inner) mm * scale else 0.0
+            val line =
+                when (s.side) {
+                    Side.RIGHT -> (x1 - d(3.5)).let { Line(Pt(it, 1200.0), Pt(it, 2800.0)) }
+                    Side.LEFT -> (x0 + d(2.95)).let { Line(Pt(it, 1200.0), Pt(it, 2800.0)) }
+                    Side.TOP -> (y0 + d(3.4)).let { Line(Pt(900.0, it), Pt(2100.0, it)) }
+                    Side.BOTTOM -> (y1 - d(3.1)).let { Line(Pt(900.0, it), Pt(2100.0, it)) }
+                }
+            ui {
+                m.setCurrent(line)
+                a.findViewById<View>(R.id.measure).invalidate()
+            }
+            if (m.index == 3) shot(a, "links-innen")
+            if (m.index == 4) shot(a, "oben-aussen")
+            key(a, KeyEvent.KEYCODE_VOLUME_UP)
+        }
+        shot(a, "ergebnis")
+        val text = a.findViewById<TextView>(R.id.results).text.toString()
+        assertTrue(text, text.contains("Links: 2,95 mm") && text.contains("45,7 / 54,3 %") && text.contains("52,3 / 47,7 %"))
+        key(a, KeyEvent.KEYCODE_VOLUME_DOWN)
+        assertEquals(7, m.index)
+    }
+
+    @Test fun dragMovesOnlyTouchedEndAndTapSaves() {
+        val a = rule.activity
+        val photo = PhotoSource.decode(jpeg(card()), 0)
+        ui { a.beginMeasure(photo) }
+        shot(a, "start")
+        val v = a.findViewById<View>(R.id.measure)
+        val m = a.measurement!!
+        val before = m.line(m.current!!)!!
+        touch(v, MotionEvent.ACTION_DOWN, 500f, 100f, 0)
+        for (i in 1..10) touch(v, MotionEvent.ACTION_MOVE, 500f - 20 * i, 100f, i * 10L)
+        touch(v, MotionEvent.ACTION_UP, 300f, 100f, 110)
+        val after = m.line(m.current!!)!!
+        assertTrue(after.a.x > before.a.x + 5)
+        assertEquals(before.b, after.b)
+        assertEquals(0, m.index)
+        SystemClock.sleep(400)
+        touch(v, MotionEvent.ACTION_DOWN, 500f, 100f, 0)
+        touch(v, MotionEvent.ACTION_UP, 500f, 100f, 50)
+        assertEquals(1, m.index)
+    }
+
+    @Test fun rotatedPhotoIsShownUpright() {
+        val upright = card()
+        // Sensorbild: gegenüber aufrecht um 90 Grad gegen den Uhrzeigersinn gedreht.
+        val raw = Bitmap.createBitmap(upright, 0, 0, w, h, Matrix().apply { postRotate(-90f) }, true)
+        val src = PhotoSource.decode(jpeg(raw), 90)
+        assertEquals(w to h, src.width to src.height)
+        val out = Bitmap.createBitmap(w / 4, h / 4, Bitmap.Config.ARGB_8888)
+        src.draw(Canvas(out), Matrix().apply { setScale(0.25f, 0.25f) })
+        // Rechter Rand ist breiter als der linke: 3,2 mm vom Rand ist links schon Bild, rechts noch gelb.
+        val y = h / 8
+        val left = out.getPixel(((x0 + 3.2 * scale) / 4).toInt(), y)
+        val right = out.getPixel(((x1 - 3.2 * scale) / 4).toInt(), y)
+        assertTrue(Color.green(left) < 120)
+        assertTrue(Color.green(right) > 180)
+    }
+}
